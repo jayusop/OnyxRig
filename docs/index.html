@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Onyx Rig for macOS — 기타 멀티 이펙트 플러그인</title>
-<meta name="description" content="하드웨어 멀티 이펙터의 블록 체인·6노브 에디트·패치 뱅크·CTL·익스프레션 페달을 옮긴 macOS 기타 플러그인. 앰프 11종, 캐비닛 8종 + 사용자 IR, OD/DS 12종, FX 14종. VST3 · AU · Standalone.">
+<meta name="description" content="하드웨어 멀티 이펙터의 블록 체인·6노브 에디트·패치 뱅크·CTL·익스프레션 페달을 옮긴 macOS 기타 플러그인. 앰프 11종, 캐비닛 8종 + 사용자 IR, OD/DS 12종, FX 14종, 팩토리 패치 270개. VST3 · AU · Standalone.">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
     --text:#eceef2; --muted:#a2a7b0; --dim:#6f747d;
     --red:#ff3b30; --amber:#ff8a2e; --ice:#4fc3ff;
     --grad:linear-gradient(90deg,#ff8a2e,#ff3b30 60%,#e0245e);
-    --lcd-bg:#05080a; --lcd:#e9f4ff; --lcd-dim:#5d6b78;
+    --lcd-bg:#081521; --lcd-glow:#1c4466; --lcd:#f4faff; --lcd-dim:#a3bbd0; --lcd-off:#0c1c2b; --lcd-acc:#5fd0ff;
     --radius:16px;
   }
   *{box-sizing:border-box}
@@ -61,22 +61,28 @@
   .mock{background:linear-gradient(180deg,#23252a,#141517);border:1px solid #2e3036;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.06) inset;padding:18px;max-width:480px;justify-self:center;width:100%}
   .mock-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font:700 11px "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#c9ccd2}
   .mock-top .led{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
-  .lcd{background:var(--lcd-bg);border:1px solid #1d242b;border-radius:10px;padding:12px 12px 10px;box-shadow:inset 0 0 30px rgba(79,195,255,.07);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  .lcd{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 50%,var(--lcd-glow),var(--lcd-bg) 75%);border:1px solid #05090d;border-radius:10px;padding:12px 12px 10px;
+    box-shadow:inset 0 0 0 1px rgba(95,208,255,.18),inset 0 4px 14px rgba(0,0,0,.65),0 0 22px rgba(95,208,255,.12);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;text-shadow:0 0 6px rgba(160,220,255,.45)}
+  .lcd::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+     linear-gradient(90deg,rgba(95,208,255,.16),transparent 9%,transparent 91%,rgba(95,208,255,.16)),
+     repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px)}
+  .lcd>*{position:relative}
   .lcd-h{display:flex;justify-content:space-between;font-size:11px;color:var(--lcd-dim);margin-bottom:10px}
   .lcd-h b{color:var(--lcd);font-weight:500}
   .lcd-chain{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}
-  .lcd-chain .b{font-size:8.5px;font-weight:700;padding:3px 4px;border-radius:3px;background:var(--c);color:#05080a;line-height:1.2}
-  .lcd-chain .b.off{background:transparent;border:1px dashed #33404b;color:#4a5864}
+  .lcd-chain .b{font-size:8.5px;font-weight:700;padding:3px 4px;border-radius:3px;background:var(--c);color:#05080a;line-height:1.2;text-shadow:none;box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}
+  .lcd-chain .b.off{background:var(--lcd-off);border:1px dashed #2c4a63;color:#56718a;box-shadow:none}
   .lcd-chain .b.sel{outline:1.5px solid var(--lcd);outline-offset:1.5px}
-  .lcd-p{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:9.5px;text-align:center;border-top:1px solid #142029;padding-top:8px}
+  .lcd-p{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:9.5px;text-align:center;border-top:1px solid rgba(163,187,208,.2);padding-top:8px}
   .lcd-p span{color:var(--lcd-dim)}
   .lcd-p b{display:block;color:var(--lcd);font-weight:500;font-size:11px}
   .knobs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 4px 12px}
   .knob{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4d55,#1b1c20 70%);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 0 2px #0c0d0e;position:relative;transform:rotate(var(--r))}
   .knob::after{content:"";position:absolute;left:50%;top:9%;width:2px;height:30%;margin-left:-1px;border-radius:2px;background:#f2f3f5}
   .fs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-  .fs span{font:600 8.5px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#8b9099;text-align:center;padding:16px 0 5px;border-radius:8px;background:linear-gradient(180deg,#2b2d33,#1a1b1f);border:1px solid #33363c;position:relative}
-  .fs span::before{content:"";position:absolute;top:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#3a2020}
+  .fs span{font:600 8.5px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#8b9099;text-align:center;padding:0 0 5px;overflow:hidden;border-radius:8px;background:linear-gradient(180deg,#2b2d33,#1a1b1f);border:1px solid #33363c;position:relative}
+  .fs em{display:block;font-style:normal;font-size:7px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;color:var(--lcd);background:radial-gradient(120% 140% at 50% 50%,var(--lcd-glow),var(--lcd-bg));padding:3px 2px;margin-bottom:14px;text-shadow:0 0 5px rgba(160,220,255,.5);border-bottom:1px solid #05090d}
+  .fs span::before{content:"";position:absolute;top:24px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#3a2020}
   .fs span.on::before{background:var(--red);box-shadow:0 0 8px var(--red)}
   .fs span.g::before{background:#35d07f;box-shadow:0 0 8px #35d07f}
 
@@ -126,8 +132,15 @@
   h3.patches{margin:44px 0 14px;font-size:20px}
   .patchgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:900px}
   @media (max-width:760px){.patchgrid{grid-template-columns:repeat(2,1fr)}}
-  .patch{font:500 12px "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--lcd-bg);border:1px solid #1d242b;border-radius:8px;padding:10px 12px;color:var(--lcd)}
-  .patch i{font-style:normal;color:var(--ice);margin-right:8px}
+  .patch{font:500 12px "JetBrains Mono",ui-monospace,Menlo,monospace;background:radial-gradient(140% 160% at 50% 50%,#12304b,var(--lcd-bg) 80%);border:1px solid #05090d;box-shadow:inset 0 0 0 1px rgba(95,208,255,.14);border-radius:8px;padding:10px 12px;color:var(--lcd);text-shadow:0 0 5px rgba(160,220,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .patch i{font-style:normal;color:var(--lcd-acc);margin-right:8px}
+  .psub{color:var(--muted);max-width:760px;margin:-4px 0 22px;font-size:14.5px}
+  .blabel{font:500 12px "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--dim);margin:22px 0 10px}
+  .ctlbox{margin-top:26px;max-width:900px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px}
+  .ctlbox h4{margin:0 0 8px;font-size:15px}
+  .ctlbox ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+  .ctlbox li{margin:4px 0}
+  .ctlbox b{color:var(--text)}
 
   /* steps */
   .steps{counter-reset:s;display:grid;gap:14px;max-width:820px}
@@ -188,6 +201,32 @@
   html:lang(ja) h2,html:lang(ja) h3{word-break:auto-phrase}
   html:lang(ja) h1,html:lang(zh-Hans) h1,html:lang(zh-Hant) h1{font-size:clamp(30px,4.4vw,48px);line-height:1.25}
 
+  /* full factory list */
+  .pbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 12px;max-width:900px}
+  .pbar .blabel{margin:0}
+  .legend{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim)}
+  .legend span{margin-right:8px}
+  .lg{display:inline-block;width:10px;height:10px;border-radius:3px}
+  .lg.core,.pc.core i{background:#ff8a2e}
+  .lg.list,.pc.list i{background:var(--lcd-acc)}
+  .lg.bass,.pc.bass i{background:#b98cff}
+  .lg.jam,.pc.jam i{background:#35d07f}
+  #psearch{margin-left:auto;flex:1 1 240px;max-width:320px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px}
+  #psearch:focus{outline:2px solid var(--red);outline-offset:1px}
+  .plist{max-width:900px;max-height:560px;overflow-y:auto;border:1px solid #05090d;border-radius:12px;padding:8px;
+    background:radial-gradient(120% 60% at 50% 30%,#10263b,var(--lcd-bg) 80%);box-shadow:inset 0 0 0 1px rgba(95,208,255,.14),inset 0 4px 14px rgba(0,0,0,.5)}
+  .bank{display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+  .bank+.bank{margin-top:4px}
+  .bank b{font:600 11.5px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--lcd-acc);display:grid;place-items:center;text-shadow:0 0 5px rgba(95,208,255,.5)}
+  .pc{font:500 11.5px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--lcd);background:rgba(5,12,20,.55);border:1px solid rgba(95,208,255,.10);border-radius:6px;padding:7px 9px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 5px rgba(160,220,255,.3);display:flex;align-items:center;gap:7px;transition:opacity .15s}
+  .pc i{flex:none;width:6px;height:6px;border-radius:50%}
+  .pc.empty{background:transparent;border-color:transparent}
+  .pc.dim{opacity:.18}
+  .pnone{color:var(--dim);font-size:14px;margin:10px 0 0}
+  @media (max-width:760px){.bank{grid-template-columns:36px repeat(2,minmax(0,1fr))}.bank .pc:nth-of-type(n){min-width:0}}
+  .bank[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -241,12 +280,12 @@
     <div class="mock" aria-label="패널 화면 예시" data-i18n-aria="mock_label">
       <div class="mock-top"><span>ONYX RIG</span><span class="led"></span></div>
       <div class="lcd">
-        <div class="lcd-h"><span><b>P02-1</b> BLACK PANEL SPRING</span><span>AMP1 · BLACK PANEL</span></div>
+        <div class="lcd-h"><span><b>P01-2</b> BLACK PANEL SPRING</span><span>AMP1 · BLACK PANEL</span></div>
         <div class="lcd-chain"><span class="b" style="--c:#a8e34b">WAH</span><span class="b" style="--c:#e8c547">COMP</span><span class="b" style="--c:#ff8a2e">OD1</span><span class="b off">OD2</span><span class="b sel" style="--c:#e8403a">AMP</span><span class="b" style="--c:#90a6bd">NS</span><span class="b" style="--c:#d8d8d0">EQ1</span><span class="b off">EQ2</span><span class="b" style="--c:#4d8dff">FX1</span><span class="b off">FX2</span><span class="b off">FX3</span><span class="b" style="--c:#35d07f">DLY1</span><span class="b off">DLY2</span><span class="b" style="--c:#3fc8f0">REV</span><span class="b" style="--c:#b8b8b8">FV</span></div>
         <div class="lcd-p"><span>GAIN<b>42</b></span><span>BASS<b>55</b></span><span>MIDDLE<b>48</b></span><span>TREBLE<b>62</b></span><span>PRESENCE<b>50</b></span><span>MASTER<b>70</b></span></div>
       </div>
       <div class="knobs"><span class="knob" style="--r:-20deg"></span><span class="knob" style="--r:15deg"></span><span class="knob" style="--r:-5deg"></span><span class="knob" style="--r:35deg"></span><span class="knob" style="--r:0deg"></span><span class="knob" style="--r:60deg"></span></div>
-      <div class="fs"><span>BANK▼</span><span class="on">1</span><span>2</span><span>3</span><span>4</span><span class="g">CTL1</span><span>CTL2</span></div>
+      <div class="fs"><span><em>P01</em>BANK▼</span><span class="on"><em>CRYSTAL</em>1</span><span><em>BLK PNL</em>2</span><span><em>ROTARY</em>3</span><span><em>FUNK WAH</em>4</span><span class="g"><em>OD2</em>CTL1</span><span><em>DLY2</em>CTL2</span></div>
     </div>
   </div>
 </header>
@@ -280,7 +319,7 @@
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/><path d="M6.5 13V9M17.5 13V9"/><circle cx="6.5" cy="6" r="2"/><circle cx="17.5" cy="6" r="2"/></svg></div>
         <h3 data-i18n="f5_h">패치 뱅크 &amp; CTL</h3>
-        <p data-i18n="f5_p">프리셋 20개와 사용자 슬롯 200개(U01-1 … U50-4). CTL 1–3에 블록 토글, 탭 템포, 튜너, AMP A/B를 할당합니다.</p>
+        <p data-i18n="f5_p">팩토리 패치 270개(P01–P68)와 사용자 슬롯 200개(U01-1 … U50-4). CTL 1–3에 블록 토글, 탭 템포, 튜너, AMP A/B를 할당합니다.</p>
       </div>
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg></div>
@@ -321,13 +360,91 @@
   <div class="wrap">
     <div class="eyebrow">Panel</div>
     <h2 data-i18n="panel_h2">패널 사용법</h2>
-    <p data-i18n="panel_sub" class="sub">노브는 더블클릭하면 기본값, <kbd>Shift</kbd>를 누른 채 드래그하면 미세 조정입니다.</p>
+    <p data-i18n="panel_sub" class="sub">푸른 백라이트 LCD와 조명이 들어간 풋스위치 이름표 덕분에 어두운 곳에서도 잘 읽힙니다. 노브는 더블클릭하면 기본값, <kbd>Shift</kbd>를 누른 채 드래그하면 미세 조정입니다.</p>
     <div class="tablebox"><table>
       <thead><tr><th data-i18n="th_ctl">조작부</th><th data-i18n="th_fn">기능</th></tr></thead>
       <tbody><tr><td><span class="pl">LCD CHAIN</span></td><td data-i18n="r1">클릭 = 선택, 더블클릭 = ON/OFF, 좌우 드래그 = 순서 변경 (AMP 타일은 왼쪽 AMP1 / 오른쪽 AMP2)</td></tr><tr><td><span class="pl">KNOB 1–6</span></td><td data-i18n="r2">선택 블록의 현재 페이지 파라미터. LCD의 값 위를 드래그해도 됩니다</td></tr><tr><td><span class="pl">ON/OFF · TYPE · PAGE · MOVE</span></td><td data-i18n="r3">블록 켜기/끄기, 모델 변경, 파라미터 페이지 이동, 블록 위치 이동</td></tr><tr><td><span class="pl">PATCH</span></td><td data-i18n="r4">패치 레벨, BPM, CTL1–3 할당, AMP A/B 밸런스</td></tr><tr><td><span class="pl">MENU</span></td><td data-i18n="r5">이름 변경, 초기화, 패치 목록, 가져오기/내보내기(<code>.onyxpatch</code>), 사용자 IR 로드, 시스템 설정</td></tr><tr><td><span class="pl">WRITE</span></td><td data-i18n="r6">사용자 슬롯(U01-1 … U50-4)에 저장 — 편집 중이면 LED가 깜빡입니다</td></tr><tr><td><span class="pl">BANK ▼▲ → 1–4</span></td><td data-i18n="r7">하드웨어처럼 뱅크를 예약(깜빡임)한 뒤 번호 스위치로 확정</td></tr><tr><td><span class="pl">CTL 1–3</span></td><td data-i18n="r8">할당된 블록 토글 / TAP TEMPO / TUNER / AMP A/B</td></tr><tr><td><span class="pl">EXP PEDAL</span></td><td data-i18n="r9">드래그 = 페달, 토 영역 클릭 = 와우 ON/OFF. 와우가 켜져 있으면 와우, 아니면 볼륨 제어 (MIDI CC#11 동일)</td></tr><tr><td><span class="pl">TUNER · TAP · TEMPO SYNC</span></td><td data-i18n="r10">튜너(뮤트 선택), 탭 템포, 호스트 템포 동기화</td></tr></tbody>
     </table></div>
-    <h3 class="patches" data-i18n="patches_h">팩토리 프리셋 20개</h3>
-    <div class="patchgrid"><span class="patch"><i>P01-1</i>CRYSTAL CHORUS</span><span class="patch"><i>P01-2</i>BLACK PANEL SPRING</span><span class="patch"><i>P01-3</i>ROTARY CLEAN</span><span class="patch"><i>P01-4</i>FUNK WAH</span><span class="patch"><i>P02-1</i>TWEED BLUES</span><span class="patch"><i>P02-2</i>BRIT CHIME</span><span class="patch"><i>P02-3</i>PLEXI CRUNCH</span><span class="patch"><i>P02-4</i>VIBE BLUES</span><span class="patch"><i>P03-1</i>BRIT 800 ROCK</span><span class="patch"><i>P03-2</i>BOUTIQUE LEAD</span><span class="patch"><i>P03-3</i>MARK SOLO</span><span class="patch"><i>P03-4</i>PITCH OCTAVE LEAD</span><span class="patch"><i>P04-1</i>HI-GAIN RHYTHM</span><span class="patch"><i>P04-2</i>MODERN METAL</span><span class="patch"><i>P04-3</i>RECTO DOOM</span><span class="patch"><i>P04-4</i>DUAL AMP STACK</span><span class="patch"><i>P05-1</i>AMBIENT SWELL</span><span class="patch"><i>P05-2</i>FUZZ ROYALE</span><span class="patch"><i>P05-3</i>OCTA FUZZ LEAD</span><span class="patch"><i>P05-4</i>SHOEGAZE WALL</span></div>
+    <h3 class="patches" data-i18n="patches_h">팩토리 프리셋 270개</h3>
+    <p class="psub" data-i18n="patches_sub">클린·크런치·하이게인·리드부터 앰비언트, 어쿠스틱·오르간·신스 계열, 베이스 기타용 패치까지 모두 Onyx Rig 블록으로 직접 만든 사운드입니다. 패치 레벨은 렌더링 측정으로 고르게 맞췄습니다.</p>
+    <div class="pbar">
+      <span class="blabel" data-i18n="bank_all">P01–P68 · 전체 270개</span>
+      <span class="legend"><i class="lg core"></i><span data-i18n="g_core">기본 뱅크</span><i class="lg list"></i><span data-i18n="g_list">사운드 리스트</span><i class="lg bass"></i><span data-i18n="g_bass">베이스 기타</span><i class="lg jam"></i><span data-i18n="g_jam">잼</span></span>
+      <input id="psearch" type="search" placeholder="패치 이름이나 번호로 찾기 (예: BASS, P12)" data-i18n-ph="search_ph" autocomplete="off">
+    </div>
+    <div class="plist" id="plist"><div class="bank"><b>P01</b><span class="pc core" data-k="P01-1 CRYSTAL CHORUS" title="P01-1 CRYSTAL CHORUS"><i></i>CRYSTAL CHORUS</span><span class="pc core" data-k="P01-2 BLACK PANEL SPRING" title="P01-2 BLACK PANEL SPRING"><i></i>BLACK PANEL SPRING</span><span class="pc core" data-k="P01-3 ROTARY CLEAN" title="P01-3 ROTARY CLEAN"><i></i>ROTARY CLEAN</span><span class="pc core" data-k="P01-4 FUNK WAH" title="P01-4 FUNK WAH"><i></i>FUNK WAH</span></div>
+<div class="bank"><b>P02</b><span class="pc core" data-k="P02-1 TWEED BLUES" title="P02-1 TWEED BLUES"><i></i>TWEED BLUES</span><span class="pc core" data-k="P02-2 BRIT CHIME" title="P02-2 BRIT CHIME"><i></i>BRIT CHIME</span><span class="pc core" data-k="P02-3 PLEXI CRUNCH" title="P02-3 PLEXI CRUNCH"><i></i>PLEXI CRUNCH</span><span class="pc core" data-k="P02-4 VIBE BLUES" title="P02-4 VIBE BLUES"><i></i>VIBE BLUES</span></div>
+<div class="bank"><b>P03</b><span class="pc core" data-k="P03-1 BRIT 800 ROCK" title="P03-1 BRIT 800 ROCK"><i></i>BRIT 800 ROCK</span><span class="pc core" data-k="P03-2 BOUTIQUE LEAD" title="P03-2 BOUTIQUE LEAD"><i></i>BOUTIQUE LEAD</span><span class="pc core" data-k="P03-3 MARK SOLO" title="P03-3 MARK SOLO"><i></i>MARK SOLO</span><span class="pc core" data-k="P03-4 PITCH OCTAVE LEAD" title="P03-4 PITCH OCTAVE LEAD"><i></i>PITCH OCTAVE LEAD</span></div>
+<div class="bank"><b>P04</b><span class="pc core" data-k="P04-1 HI-GAIN RHYTHM" title="P04-1 HI-GAIN RHYTHM"><i></i>HI-GAIN RHYTHM</span><span class="pc core" data-k="P04-2 MODERN METAL" title="P04-2 MODERN METAL"><i></i>MODERN METAL</span><span class="pc core" data-k="P04-3 RECTO DOOM" title="P04-3 RECTO DOOM"><i></i>RECTO DOOM</span><span class="pc core" data-k="P04-4 DUAL AMP STACK" title="P04-4 DUAL AMP STACK"><i></i>DUAL AMP STACK</span></div>
+<div class="bank"><b>P05</b><span class="pc core" data-k="P05-1 AMBIENT SWELL" title="P05-1 AMBIENT SWELL"><i></i>AMBIENT SWELL</span><span class="pc core" data-k="P05-2 FUZZ ROYALE" title="P05-2 FUZZ ROYALE"><i></i>FUZZ ROYALE</span><span class="pc core" data-k="P05-3 OCTA FUZZ LEAD" title="P05-3 OCTA FUZZ LEAD"><i></i>OCTA FUZZ LEAD</span><span class="pc core" data-k="P05-4 SHOEGAZE WALL" title="P05-4 SHOEGAZE WALL"><i></i>SHOEGAZE WALL</span></div>
+<div class="bank"><b>P06</b><span class="pc list" data-k="P06-1 PREMIUM DRIVE" title="P06-1 PREMIUM DRIVE"><i></i>PREMIUM DRIVE</span><span class="pc list" data-k="P06-2 DEEP SHIMMER REV" title="P06-2 DEEP SHIMMER REV"><i></i>DEEP SHIMMER REV</span><span class="pc list" data-k="P06-3 POWER OF X-DRIVE" title="P06-3 POWER OF X-DRIVE"><i></i>POWER OF X-DRIVE</span><span class="pc list" data-k="P06-4 MODERN LD-CL" title="P06-4 MODERN LD-CL"><i></i>MODERN LD-CL</span></div>
+<div class="bank"><b>P07</b><span class="pc list" data-k="P07-1 MULTIBAND CRUNCH" title="P07-1 MULTIBAND CRUNCH"><i></i>MULTIBAND CRUNCH</span><span class="pc list" data-k="P07-2 3D CRYSTAL CHORUS" title="P07-2 3D CRYSTAL CHORUS"><i></i>3D CRYSTAL CHORUS</span><span class="pc list" data-k="P07-3 FUZZ LEAD" title="P07-3 FUZZ LEAD"><i></i>FUZZ LEAD</span><span class="pc list" data-k="P07-4 RECT 57 SL PN TW" title="P07-4 RECT 57 SL PN TW"><i></i>RECT 57 SL PN TW</span></div>
+<div class="bank"><b>P08</b><span class="pc list" data-k="P08-1 COUNTRY TWANG" title="P08-1 COUNTRY TWANG"><i></i>COUNTRY TWANG</span><span class="pc list" data-k="P08-2 GUITAR PAD 01" title="P08-2 GUITAR PAD 01"><i></i>GUITAR PAD 01</span><span class="pc list" data-k="P08-3 ROTATOR" title="P08-3 ROTATOR"><i></i>ROTATOR</span><span class="pc list" data-k="P08-4 CLEAN & AG MIX" title="P08-4 CLEAN &amp; AG MIX"><i></i>CLEAN &amp; AG MIX</span></div>
+<div class="bank"><b>P09</b><span class="pc list" data-k="P09-1 BURNING VIOLET" title="P09-1 BURNING VIOLET"><i></i>BURNING VIOLET</span><span class="pc list" data-k="P09-2 PHAT GAINER" title="P09-2 PHAT GAINER"><i></i>PHAT GAINER</span><span class="pc list" data-k="P09-3 MILD ORGAN SPACE" title="P09-3 MILD ORGAN SPACE"><i></i>MILD ORGAN SPACE</span><span class="pc list" data-k="P09-4 DIAMOND/CRUNCH" title="P09-4 DIAMOND/CRUNCH"><i></i>DIAMOND/CRUNCH</span></div>
+<div class="bank"><b>P10</b><span class="pc list" data-k="P10-1 PEDAL POWER" title="P10-1 PEDAL POWER"><i></i>PEDAL POWER</span><span class="pc list" data-k="P10-2 PATTERN DELAY X" title="P10-2 PATTERN DELAY X"><i></i>PATTERN DELAY X</span><span class="pc list" data-k="P10-3 SINGLE COIL AC" title="P10-3 SINGLE COIL AC"><i></i>SINGLE COIL AC</span><span class="pc list" data-k="P10-4 CRYSTAL CLOUDS" title="P10-4 CRYSTAL CLOUDS"><i></i>CRYSTAL CLOUDS</span></div>
+<div class="bank"><b>P11</b><span class="pc list" data-k="P11-1 TREMOLO REVERB" title="P11-1 TREMOLO REVERB"><i></i>TREMOLO REVERB</span><span class="pc list" data-k="P11-2 JAZZ HOLLOW" title="P11-2 JAZZ HOLLOW"><i></i>JAZZ HOLLOW</span><span class="pc list" data-k="P11-3 DRY MAX-DRIVE" title="P11-3 DRY MAX-DRIVE"><i></i>DRY MAX-DRIVE</span><span class="pc list" data-k="P11-4 BASS+GUITAR MIX" title="P11-4 BASS+GUITAR MIX"><i></i>BASS+GUITAR MIX</span></div>
+<div class="bank"><b>P12</b><span class="pc list" data-k="P12-1 FOOT VOL DRV CTL" title="P12-1 FOOT VOL DRV CTL"><i></i>FOOT VOL DRV CTL</span><span class="pc list" data-k="P12-2 SIMPLE TWEED 87" title="P12-2 SIMPLE TWEED 87"><i></i>SIMPLE TWEED 87</span><span class="pc list" data-k="P12-3 DOUBLE AMP" title="P12-3 DOUBLE AMP"><i></i>DOUBLE AMP</span><span class="pc list" data-k="P12-4 CLEAN CHO/DLY" title="P12-4 CLEAN CHO/DLY"><i></i>CLEAN CHO/DLY</span></div>
+<div class="bank"><b>P13</b><span class="pc list" data-k="P13-1 12 STRUNG" title="P13-1 12 STRUNG"><i></i>12 STRUNG</span><span class="pc list" data-k="P13-2 SHRED LEAD" title="P13-2 SHRED LEAD"><i></i>SHRED LEAD</span><span class="pc list" data-k="P13-3 CRUNCHED" title="P13-3 CRUNCHED"><i></i>CRUNCHED</span><span class="pc list" data-k="P13-4 CTL2:WARP LEAD" title="P13-4 CTL2:WARP LEAD"><i></i>CTL2:WARP LEAD</span></div>
+<div class="bank"><b>P14</b><span class="pc list" data-k="P14-1 JUGGER FLAT LD" title="P14-1 JUGGER FLAT LD"><i></i>JUGGER FLAT LD</span><span class="pc list" data-k="P14-2 BRIT ROCK 1978" title="P14-2 BRIT ROCK 1978"><i></i>BRIT ROCK 1978</span><span class="pc list" data-k="P14-3 CLEAN COMBO" title="P14-3 CLEAN COMBO"><i></i>CLEAN COMBO</span><span class="pc list" data-k="P14-4 DRIVEN DELUXE" title="P14-4 DRIVEN DELUXE"><i></i>DRIVEN DELUXE</span></div>
+<div class="bank"><b>P15</b><span class="pc list" data-k="P15-1 MS CLEAN" title="P15-1 MS CLEAN"><i></i>MS CLEAN</span><span class="pc list" data-k="P15-2 RICH ACOUSTIC" title="P15-2 RICH ACOUSTIC"><i></i>RICH ACOUSTIC</span><span class="pc list" data-k="P15-3 TWO SPEED TREM" title="P15-3 TWO SPEED TREM"><i></i>TWO SPEED TREM</span><span class="pc list" data-k="P15-4 BOOSTED MAX" title="P15-4 BOOSTED MAX"><i></i>BOOSTED MAX</span></div>
+<div class="bank"><b>P16</b><span class="pc list" data-k="P16-1 OCTFUZZ LEAD" title="P16-1 OCTFUZZ LEAD"><i></i>OCTFUZZ LEAD</span><span class="pc list" data-k="P16-2 PSYCHEDELIC BLUES" title="P16-2 PSYCHEDELIC BLUES"><i></i>PSYCHEDELIC BLUES</span><span class="pc list" data-k="P16-3 BRITISH CRUNCH" title="P16-3 BRITISH CRUNCH"><i></i>BRITISH CRUNCH</span><span class="pc list" data-k="P16-4 FUNKY RHYTHM" title="P16-4 FUNKY RHYTHM"><i></i>FUNKY RHYTHM</span></div>
+<div class="bank"><b>P17</b><span class="pc list" data-k="P17-1 LOW AND DIRTY" title="P17-1 LOW AND DIRTY"><i></i>LOW AND DIRTY</span><span class="pc list" data-k="P17-2 WAH SOLO" title="P17-2 WAH SOLO"><i></i>WAH SOLO</span><span class="pc list" data-k="P17-3 FUSION LEAD" title="P17-3 FUSION LEAD"><i></i>FUSION LEAD</span><span class="pc list" data-k="P17-4 OVERTONES" title="P17-4 OVERTONES"><i></i>OVERTONES</span></div>
+<div class="bank"><b>P18</b><span class="pc list" data-k="P18-1 MONO SYNTH LEAD" title="P18-1 MONO SYNTH LEAD"><i></i>MONO SYNTH LEAD</span><span class="pc list" data-k="P18-2 ROCKABILLY CUTZ" title="P18-2 ROCKABILLY CUTZ"><i></i>ROCKABILLY CUTZ</span><span class="pc list" data-k="P18-3 CRUNCH VIB/CHO-1" title="P18-3 CRUNCH VIB/CHO-1"><i></i>CRUNCH VIB/CHO-1</span><span class="pc list" data-k="P18-4 MAXIMUM 451 BEND" title="P18-4 MAXIMUM 451 BEND"><i></i>MAXIMUM 451 BEND</span></div>
+<div class="bank"><b>P19</b><span class="pc list" data-k="P19-1 MELLOW JAZZ CLN" title="P19-1 MELLOW JAZZ CLN"><i></i>MELLOW JAZZ CLN</span><span class="pc list" data-k="P19-2 CRYSTAL OCT FUZZ" title="P19-2 CRYSTAL OCT FUZZ"><i></i>CRYSTAL OCT FUZZ</span><span class="pc list" data-k="P19-3 BRIT STACK 57" title="P19-3 BRIT STACK 57"><i></i>BRIT STACK 57</span><span class="pc list" data-k="P19-4 VINTAGE SPACE" title="P19-4 VINTAGE SPACE"><i></i>VINTAGE SPACE</span></div>
+<div class="bank"><b>P20</b><span class="pc list" data-k="P20-1 BRIT WALL" title="P20-1 BRIT WALL"><i></i>BRIT WALL</span><span class="pc list" data-k="P20-2 WILD STEREO" title="P20-2 WILD STEREO"><i></i>WILD STEREO</span><span class="pc list" data-k="P20-3 SPRINGY BLUES" title="P20-3 SPRINGY BLUES"><i></i>SPRINGY BLUES</span><span class="pc list" data-k="P20-4 VINTAGE VIBE" title="P20-4 VINTAGE VIBE"><i></i>VINTAGE VIBE</span></div>
+<div class="bank"><b>P21</b><span class="pc list" data-k="P21-1 GIG READY" title="P21-1 GIG READY"><i></i>GIG READY</span><span class="pc list" data-k="P21-2 GREEN STEW" title="P21-2 GREEN STEW"><i></i>GREEN STEW</span><span class="pc list" data-k="P21-3 EDGY DELAY" title="P21-3 EDGY DELAY"><i></i>EDGY DELAY</span><span class="pc list" data-k="P21-4 ORCHESTRAL STACK" title="P21-4 ORCHESTRAL STACK"><i></i>ORCHESTRAL STACK</span></div>
+<div class="bank"><b>P22</b><span class="pc list" data-k="P22-1 DELUXE CRUNCH" title="P22-1 DELUXE CRUNCH"><i></i>DELUXE CRUNCH</span><span class="pc list" data-k="P22-2 DEFRETTER" title="P22-2 DEFRETTER"><i></i>DEFRETTER</span><span class="pc list" data-k="P22-3 STEREO TREMOLO" title="P22-3 STEREO TREMOLO"><i></i>STEREO TREMOLO</span><span class="pc list" data-k="P22-4 FLYING WAH" title="P22-4 FLYING WAH"><i></i>FLYING WAH</span></div>
+<div class="bank"><b>P23</b><span class="pc list" data-k="P23-1 JAZZ OF TODAY" title="P23-1 JAZZ OF TODAY"><i></i>JAZZ OF TODAY</span><span class="pc list" data-k="P23-2 BLUES GUITAR TX" title="P23-2 BLUES GUITAR TX"><i></i>BLUES GUITAR TX</span><span class="pc list" data-k="P23-3 SHOEGAZER" title="P23-3 SHOEGAZER"><i></i>SHOEGAZER</span><span class="pc list" data-k="P23-4 OVERTONE LEAD" title="P23-4 OVERTONE LEAD"><i></i>OVERTONE LEAD</span></div>
+<div class="bank"><b>P24</b><span class="pc list" data-k="P24-1 PRE REVERB RETRO" title="P24-1 PRE REVERB RETRO"><i></i>PRE REVERB RETRO</span><span class="pc list" data-k="P24-2 LATE 60S > VIB" title="P24-2 LATE 60s &gt; VIB"><i></i>LATE 60s &gt; VIB</span><span class="pc list" data-k="P24-3 STEP PHASER" title="P24-3 STEP PHASER"><i></i>STEP PHASER</span><span class="pc list" data-k="P24-4 ORGANISH DELAY" title="P24-4 ORGANISH DELAY"><i></i>ORGANISH DELAY</span></div>
+<div class="bank"><b>P25</b><span class="pc list" data-k="P25-1 SP PAN CTL2:BPM" title="P25-1 SP PAN CTL2:BPM"><i></i>SP PAN CTL2:BPM</span><span class="pc list" data-k="P25-2 DOUBLE MAX-DRIVE" title="P25-2 DOUBLE MAX-DRIVE"><i></i>DOUBLE MAX-DRIVE</span><span class="pc list" data-k="P25-3 FILTERED DELAY" title="P25-3 FILTERED DELAY"><i></i>FILTERED DELAY</span><span class="pc list" data-k="P25-4 MULTIPLE EFFECTS" title="P25-4 MULTIPLE EFFECTS"><i></i>MULTIPLE EFFECTS</span></div>
+<div class="bank"><b>P26</b><span class="pc list" data-k="P26-1 CTL1:DIMINISH DL" title="P26-1 CTL1:DIMINISH DL"><i></i>CTL1:DIMINISH DL</span><span class="pc list" data-k="P26-2 P.SHIFT DELAY" title="P26-2 P.SHIFT DELAY"><i></i>P.SHIFT DELAY</span><span class="pc list" data-k="P26-3 SITAR+AG STEREO" title="P26-3 SITAR+AG STEREO"><i></i>SITAR+AG STEREO</span><span class="pc list" data-k="P26-4 TRADITIONAL RT" title="P26-4 TRADITIONAL RT"><i></i>TRADITIONAL RT</span></div>
+<div class="bank"><b>P27</b><span class="pc list" data-k="P27-1 PROG METAL" title="P27-1 PROG METAL"><i></i>PROG METAL</span><span class="pc list" data-k="P27-2 SWELLING AMBIENCE" title="P27-2 SWELLING AMBIENCE"><i></i>SWELLING AMBIENCE</span><span class="pc list" data-k="P27-3 TR SPEED CHANGES" title="P27-3 TR SPEED CHANGES"><i></i>TR SPEED CHANGES</span><span class="pc list" data-k="P27-4 BUTTERSMOOTH LD" title="P27-4 BUTTERSMOOTH LD"><i></i>BUTTERSMOOTH LD</span></div>
+<div class="bank"><b>P28</b><span class="pc list" data-k="P28-1 TEXAS TRIO LP" title="P28-1 TEXAS TRIO LP"><i></i>TEXAS TRIO LP</span><span class="pc list" data-k="P28-2 SCRIPT PHASED MS" title="P28-2 SCRIPT PHASED MS"><i></i>SCRIPT PHASED MS</span><span class="pc list" data-k="P28-3 COLD SHOOTING>ST" title="P28-3 COLD SHOOTING&gt;ST"><i></i>COLD SHOOTING&gt;ST</span><span class="pc list" data-k="P28-4 AC GTR'S LOVE IT" title="P28-4 AC GTR'S LOVE IT"><i></i>AC GTR'S LOVE IT</span></div>
+<div class="bank"><b>P29</b><span class="pc list" data-k="P29-1 BRIDGE OF VIBES" title="P29-1 BRIDGE OF VIBES"><i></i>BRIDGE OF VIBES</span><span class="pc list" data-k="P29-2 DREADNOUGHT SLIDE" title="P29-2 DREADNOUGHT SLIDE"><i></i>DREADNOUGHT SLIDE</span><span class="pc list" data-k="P29-3 BROWN ON STEROIDS" title="P29-3 BROWN ON STEROIDS"><i></i>BROWN ON STEROIDS</span><span class="pc list" data-k="P29-4 ROTO VIBES" title="P29-4 ROTO VIBES"><i></i>ROTO VIBES</span></div>
+<div class="bank"><b>P30</b><span class="pc list" data-k="P30-1 HEMISPHERICAL" title="P30-1 HEMISPHERICAL"><i></i>HEMISPHERICAL</span><span class="pc list" data-k="P30-2 RINGMOD BASS" title="P30-2 RINGMOD BASS"><i></i>RINGMOD BASS</span><span class="pc list" data-k="P30-3 FRETLESS GUITAR" title="P30-3 FRETLESS GUITAR"><i></i>FRETLESS GUITAR</span><span class="pc list" data-k="P30-4 MEAN CLEAN" title="P30-4 MEAN CLEAN"><i></i>MEAN CLEAN</span></div>
+<div class="bank"><b>P31</b><span class="pc list" data-k="P31-1 SLICE AND DICE" title="P31-1 SLICE AND DICE"><i></i>SLICE AND DICE</span><span class="pc list" data-k="P31-2 OCTFUZZ>NECK PU" title="P31-2 OCTFUZZ&gt;NECK PU"><i></i>OCTFUZZ&gt;NECK PU</span><span class="pc list" data-k="P31-3 HEAVY PARKING" title="P31-3 HEAVY PARKING"><i></i>HEAVY PARKING</span><span class="pc list" data-k="P31-4 CLEAN + PAD" title="P31-4 CLEAN + PAD"><i></i>CLEAN + PAD</span></div>
+<div class="bank"><b>P32</b><span class="pc list" data-k="P32-1 MAX HI-GAIN LEAD" title="P32-1 MAX HI-GAIN LEAD"><i></i>MAX HI-GAIN LEAD</span><span class="pc list" data-k="P32-2 DRIVE + BASS" title="P32-2 DRIVE + BASS"><i></i>DRIVE + BASS</span><span class="pc list" data-k="P32-3 PRIME SHIMMER" title="P32-3 PRIME SHIMMER"><i></i>PRIME SHIMMER</span><span class="pc list" data-k="P32-4 AETHER SHIMMER" title="P32-4 AETHER SHIMMER"><i></i>AETHER SHIMMER</span></div>
+<div class="bank"><b>P33</b><span class="pc list" data-k="P33-1 FLANGER REVERB" title="P33-1 FLANGER REVERB"><i></i>FLANGER REVERB</span><span class="pc list" data-k="P33-2 PANNING DELAY" title="P33-2 PANNING DELAY"><i></i>PANNING DELAY</span><span class="pc list" data-k="P33-3 DRIVE + ORGAN" title="P33-3 DRIVE + ORGAN"><i></i>DRIVE + ORGAN</span><span class="pc list" data-k="P33-4 PRIME MAX-CRUNCH" title="P33-4 PRIME MAX-CRUNCH"><i></i>PRIME MAX-CRUNCH</span></div>
+<div class="bank"><b>P34</b><span class="pc list" data-k="P34-1 HEAVY MAX-METAL" title="P34-1 HEAVY MAX-METAL"><i></i>HEAVY MAX-METAL</span><span class="pc list" data-k="P34-2 +1OCT CHORUS" title="P34-2 +1OCT CHORUS"><i></i>+1OCT CHORUS</span><span class="pc list" data-k="P34-3 CLEAN + DRIVE" title="P34-3 CLEAN + DRIVE"><i></i>CLEAN + DRIVE</span><span class="pc list" data-k="P34-4 SUPER OCTAVE" title="P34-4 SUPER OCTAVE"><i></i>SUPER OCTAVE</span></div>
+<div class="bank"><b>P35</b><span class="pc list" data-k="P35-1 TIGHT ECHO LEAD" title="P35-1 TIGHT ECHO LEAD"><i></i>TIGHT ECHO LEAD</span><span class="pc list" data-k="P35-2 DIST + CLEAN REV" title="P35-2 DIST + CLEAN REV"><i></i>DIST + CLEAN REV</span><span class="pc list" data-k="P35-3 CRYSTAL CLEAN" title="P35-3 CRYSTAL CLEAN"><i></i>CRYSTAL CLEAN</span><span class="pc list" data-k="P35-4 PANNING PHASE" title="P35-4 PANNING PHASE"><i></i>PANNING PHASE</span></div>
+<div class="bank"><b>P36</b><span class="pc list" data-k="P36-1 DEEP PAD ECHO" title="P36-1 DEEP PAD ECHO"><i></i>DEEP PAD ECHO</span><span class="pc list" data-k="P36-2 FAST MOD PHASE" title="P36-2 FAST MOD PHASE"><i></i>FAST MOD PHASE</span><span class="pc list" data-k="P36-3 VIBRATREMOLO" title="P36-3 VIBRATREMOLO"><i></i>VIBRATREMOLO</span><span class="pc list" data-k="P36-4 LIGHT CHORUS LD" title="P36-4 LIGHT CHORUS LD"><i></i>LIGHT CHORUS LD</span></div>
+<div class="bank"><b>P37</b><span class="pc list" data-k="P37-1 RINGMOD BELL" title="P37-1 RINGMOD BELL"><i></i>RINGMOD BELL</span><span class="pc list" data-k="P37-2 FOR NYLON STRING" title="P37-2 FOR NYLON STRING"><i></i>FOR NYLON STRING</span><span class="pc list" data-k="P37-3 GROOVY FUNK" title="P37-3 GROOVY FUNK"><i></i>GROOVY FUNK</span><span class="pc list" data-k="P37-4 THINLINE JAZZ" title="P37-4 THINLINE JAZZ"><i></i>THINLINE JAZZ</span></div>
+<div class="bank"><b>P38</b><span class="pc list" data-k="P38-1 ACO/DRIVE MIX" title="P38-1 ACO/DRIVE MIX"><i></i>ACO/DRIVE MIX</span><span class="pc list" data-k="P38-2 LEAD DELAY" title="P38-2 LEAD DELAY"><i></i>LEAD DELAY</span><span class="pc list" data-k="P38-3 DELAYED CLEAN" title="P38-3 DELAYED CLEAN"><i></i>DELAYED CLEAN</span><span class="pc list" data-k="P38-4 DELAYED FLANGER" title="P38-4 DELAYED FLANGER"><i></i>DELAYED FLANGER</span></div>
+<div class="bank"><b>P39</b><span class="pc list" data-k="P39-1 HI-GAIN CRYSTAL" title="P39-1 HI-GAIN CRYSTAL"><i></i>HI-GAIN CRYSTAL</span><span class="pc list" data-k="P39-2 4-STEP CRUNCH" title="P39-2 4-STEP CRUNCH"><i></i>4-STEP CRUNCH</span><span class="pc list" data-k="P39-3 FRETLESS BALLAD" title="P39-3 FRETLESS BALLAD"><i></i>FRETLESS BALLAD</span><span class="pc list" data-k="P39-4 FUZZY RING MOD" title="P39-4 FUZZY RING MOD"><i></i>FUZZY RING MOD</span></div>
+<div class="bank"><b>P40</b><span class="pc list" data-k="P40-1 SITAR FANTASY" title="P40-1 SITAR FANTASY"><i></i>SITAR FANTASY</span><span class="pc list" data-k="P40-2 BASS HOLD:CTL1" title="P40-2 BASS HOLD:CTL1"><i></i>BASS HOLD:CTL1</span><span class="pc list" data-k="P40-3 PULSE WAVE" title="P40-3 PULSE WAVE"><i></i>PULSE WAVE</span><span class="pc list" data-k="P40-4 STEP FUZZ" title="P40-4 STEP FUZZ"><i></i>STEP FUZZ</span></div>
+<div class="bank"><b>P41</b><span class="pc list" data-k="P41-1 COMP DRIVE" title="P41-1 COMP DRIVE"><i></i>COMP DRIVE</span><span class="pc list" data-k="P41-2 SLICE+EXP FILTER" title="P41-2 SLICE+EXP FILTER"><i></i>SLICE+EXP FILTER</span><span class="pc list" data-k="P41-3 CLEAN<>LEAD VARI" title="P41-3 CLEAN&lt;&gt;LEAD VARI"><i></i>CLEAN&lt;&gt;LEAD VARI</span><span class="pc list" data-k="P41-4 EXP OUTER SPACE" title="P41-4 EXP OUTER SPACE"><i></i>EXP OUTER SPACE</span></div>
+<div class="bank"><b>P42</b><span class="pc list" data-k="P42-1 WANTED: ALIVE" title="P42-1 WANTED: ALIVE"><i></i>WANTED: ALIVE</span><span class="pc list" data-k="P42-2 JAZZ FUNK CHORUS" title="P42-2 JAZZ FUNK CHORUS"><i></i>JAZZ FUNK CHORUS</span><span class="pc list" data-k="P42-3 NEW CHAPTER JAZZ" title="P42-3 NEW CHAPTER JAZZ"><i></i>NEW CHAPTER JAZZ</span><span class="pc list" data-k="P42-4 VELVET LEAD" title="P42-4 VELVET LEAD"><i></i>VELVET LEAD</span></div>
+<div class="bank"><b>P43</b><span class="pc list" data-k="P43-1 PEDAL SEARING LD" title="P43-1 PEDAL SEARING LD"><i></i>PEDAL SEARING LD</span><span class="pc list" data-k="P43-2 BITING STACK LD" title="P43-2 BITING STACK LD"><i></i>BITING STACK LD</span><span class="pc list" data-k="P43-3 DUAL TONALITY" title="P43-3 DUAL TONALITY"><i></i>DUAL TONALITY</span><span class="pc list" data-k="P43-4 OVERTONAL DRIVE" title="P43-4 OVERTONAL DRIVE"><i></i>OVERTONAL DRIVE</span></div>
+<div class="bank"><b>P44</b><span class="pc list" data-k="P44-1 WEST COAST OD" title="P44-1 WEST COAST OD"><i></i>WEST COAST OD</span><span class="pc list" data-k="P44-2 ST CORE METAL" title="P44-2 ST CORE METAL"><i></i>ST CORE METAL</span><span class="pc list" data-k="P44-3 CLN+DIST+DLY=YEAH" title="P44-3 CLN+DIST+DLY=YEAH"><i></i>CLN+DIST+DLY=YEAH</span><span class="pc list" data-k="P44-4 MIXTURE ROCK MOD" title="P44-4 MIXTURE ROCK MOD"><i></i>MIXTURE ROCK MOD</span></div>
+<div class="bank"><b>P45</b><span class="pc list" data-k="P45-1 STEREO MAX" title="P45-1 STEREO MAX"><i></i>STEREO MAX</span><span class="pc list" data-k="P45-2 INFINITE THING" title="P45-2 INFINITE THING"><i></i>INFINITE THING</span><span class="pc list" data-k="P45-3 BRITIFIER" title="P45-3 BRITIFIER"><i></i>BRITIFIER</span><span class="pc list" data-k="P45-4 CRESCENT DELAY" title="P45-4 CRESCENT DELAY"><i></i>CRESCENT DELAY</span></div>
+<div class="bank"><b>P46</b><span class="pc list" data-k="P46-1 FLEXIBLE RIG" title="P46-1 FLEXIBLE RIG"><i></i>FLEXIBLE RIG</span><span class="pc list" data-k="P46-2 DJENTY CORE" title="P46-2 DJENTY CORE"><i></i>DJENTY CORE</span><span class="pc list" data-k="P46-3 CLASSIC METAL" title="P46-3 CLASSIC METAL"><i></i>CLASSIC METAL</span><span class="pc list" data-k="P46-4 TWIN CRIMSON LD" title="P46-4 TWIN CRIMSON LD"><i></i>TWIN CRIMSON LD</span></div>
+<div class="bank"><b>P47</b><span class="pc list" data-k="P47-1 PLEXI CRUNCH SOLO" title="P47-1 PLEXI CRUNCH SOLO"><i></i>PLEXI CRUNCH SOLO</span><span class="pc list" data-k="P47-2 PLEXI SOLO" title="P47-2 PLEXI SOLO"><i></i>PLEXI SOLO</span><span class="pc list" data-k="P47-3 ROTARY PHAZE" title="P47-3 ROTARY PHAZE"><i></i>ROTARY PHAZE</span><span class="pc list" data-k="P47-4 SUPER SLICER" title="P47-4 SUPER SLICER"><i></i>SUPER SLICER</span></div>
+<div class="bank"><b>P48</b><span class="pc list" data-k="P48-1 FAT FLANGER" title="P48-1 FAT FLANGER"><i></i>FAT FLANGER</span><span class="pc list" data-k="P48-2 AC RESO STANDARD" title="P48-2 AC RESO STANDARD"><i></i>AC RESO STANDARD</span><span class="pc list" data-k="P48-3 RETRO RING SEQ" title="P48-3 RETRO RING SEQ"><i></i>RETRO RING SEQ</span><span class="pc list" data-k="P48-4 7TH WONDER" title="P48-4 7TH WONDER"><i></i>7TH WONDER</span></div>
+<div class="bank"><b>P49</b><span class="pc list" data-k="P49-1 MOVING CHORDS" title="P49-1 MOVING CHORDS"><i></i>MOVING CHORDS</span><span class="pc list" data-k="P49-2 CRYSTAL FLAT" title="P49-2 CRYSTAL FLAT"><i></i>CRYSTAL FLAT</span><span class="pc list" data-k="P49-3 BOUTIQUE 87 PH" title="P49-3 BOUTIQUE 87 PH"><i></i>BOUTIQUE 87 PH</span><span class="pc list" data-k="P49-4 MAX-MOD 451 OT" title="P49-4 MAX-MOD 451 OT"><i></i>MAX-MOD 451 OT</span></div>
+<div class="bank"><b>P50</b><span class="pc list" data-k="P50-1 TWIN ST FLAT PH" title="P50-1 TWIN ST FLAT PH"><i></i>TWIN ST FLAT PH</span><span class="pc list" data-k="P50-2 DIAMOND 421 DLY" title="P50-2 DIAMOND 421 DLY"><i></i>DIAMOND 421 DLY</span><span class="pc list" data-k="P50-3 SYNTH S-BEND RES" title="P50-3 SYNTH S-BEND RES"><i></i>SYNTH S-BEND RES</span><span class="pc list" data-k="P50-4 JUGGERNAUT FLAT" title="P50-4 JUGGERNAUT FLAT"><i></i>JUGGERNAUT FLAT</span></div>
+<div class="bank"><b>P51</b><span class="pc list" data-k="P51-1 NATURAL 451 AETHER" title="P51-1 NATURAL 451 AETHER"><i></i>NATURAL 451 AETHER</span><span class="pc list" data-k="P51-2 MAX-CRUNCH 57 TR" title="P51-2 MAX-CRUNCH 57 TR"><i></i>MAX-CRUNCH 57 TR</span><span class="pc list" data-k="P51-3 SUPREME 421 OVER" title="P51-3 SUPREME 421 OVER"><i></i>SUPREME 421 OVER</span><span class="pc list" data-k="P51-4 S-BEND DRIVE LD" title="P51-4 S-BEND DRIVE LD"><i></i>S-BEND DRIVE LD</span></div>
+<div class="bank"><b>P52</b><span class="pc list" data-k="P52-1 DELUXE 57 FZ" title="P52-1 DELUXE 57 FZ"><i></i>DELUXE 57 FZ</span><span class="pc list" data-k="P52-2 SOULFUL CLEAN" title="P52-2 SOULFUL CLEAN"><i></i>SOULFUL CLEAN</span><span class="pc list" data-k="P52-3 AUSSIE ROCK" title="P52-3 AUSSIE ROCK"><i></i>AUSSIE ROCK</span><span class="pc list" data-k="P52-4 SWAMPY BAYOU" title="P52-4 SWAMPY BAYOU"><i></i>SWAMPY BAYOU</span></div>
+<div class="bank"><b>P53</b><span class="pc list" data-k="P53-1 STARRY ANTHEM" title="P53-1 STARRY ANTHEM"><i></i>STARRY ANTHEM</span><span class="pc list" data-k="P53-2 ARLINGTON COWBOY" title="P53-2 ARLINGTON COWBOY"><i></i>ARLINGTON COWBOY</span><span class="pc list" data-k="P53-3 DJENTLEMAN" title="P53-3 DJENTLEMAN"><i></i>DJENTLEMAN</span><span class="pc list" data-k="P53-4 LOFI BLUES" title="P53-4 LOFI BLUES"><i></i>LOFI BLUES</span></div>
+<div class="bank"><b>P54</b><span class="pc list" data-k="P54-1 CREAMY" title="P54-1 CREAMY"><i></i>CREAMY</span><span class="pc list" data-k="P54-2 SE MIX" title="P54-2 SE MIX"><i></i>SE MIX</span><span class="pc list" data-k="P54-3 FAT COMP LEAD" title="P54-3 FAT COMP LEAD"><i></i>FAT COMP LEAD</span><span class="pc list" data-k="P54-4 SPACED OUT" title="P54-4 SPACED OUT"><i></i>SPACED OUT</span></div>
+<div class="bank"><b>P55</b><span class="pc list" data-k="P55-1 ELECTRIC SPANISH" title="P55-1 ELECTRIC SPANISH"><i></i>ELECTRIC SPANISH</span><span class="pc list" data-k="P55-2 FLYING CARPET" title="P55-2 FLYING CARPET"><i></i>FLYING CARPET</span><span class="pc list" data-k="P55-3 TALK 4 NOTHING" title="P55-3 TALK 4 NOTHING"><i></i>TALK 4 NOTHING</span><span class="pc list" data-k="P55-4 ORGANIC FOOD" title="P55-4 ORGANIC FOOD"><i></i>ORGANIC FOOD</span></div>
+<div class="bank"><b>P56</b><span class="pc list" data-k="P56-1 ULTRA STRAIGHT" title="P56-1 ULTRA STRAIGHT"><i></i>ULTRA STRAIGHT</span><span class="pc list" data-k="P56-2 ULTRA CLEAR" title="P56-2 ULTRA CLEAR"><i></i>ULTRA CLEAR</span><span class="pc list" data-k="P56-3 ULTRA RHYTHM" title="P56-3 ULTRA RHYTHM"><i></i>ULTRA RHYTHM</span><span class="pc list" data-k="P56-4 ULTRA LEAD" title="P56-4 ULTRA LEAD"><i></i>ULTRA LEAD</span></div>
+<div class="bank"><b>P57</b><span class="pc list" data-k="P57-1 ULTRA FULL RIG" title="P57-1 ULTRA FULL RIG"><i></i>ULTRA FULL RIG</span><span class="pc list" data-k="P57-2 OPTIMAL BLENDED" title="P57-2 OPTIMAL BLENDED"><i></i>OPTIMAL BLENDED</span><span class="pc list" data-k="P57-3 OPTIMAL EPIC" title="P57-3 OPTIMAL EPIC"><i></i>OPTIMAL EPIC</span><span class="pc list" data-k="P57-4 OPTIMAL FEED" title="P57-4 OPTIMAL FEED"><i></i>OPTIMAL FEED</span></div>
+<div class="bank"><b>P58</b><span class="pc list" data-k="P58-1 OPTIMAL DUAL OC" title="P58-1 OPTIMAL DUAL OC"><i></i>OPTIMAL DUAL OC</span><span class="pc list" data-k="P58-2 OPTIMAL AMBIENT" title="P58-2 OPTIMAL AMBIENT"><i></i>OPTIMAL AMBIENT</span><span class="pc list" data-k="P58-3 TITANIUM BROWN" title="P58-3 TITANIUM BROWN"><i></i>TITANIUM BROWN</span><span class="pc list" data-k="P58-4 TITANIUM GRITTY" title="P58-4 TITANIUM GRITTY"><i></i>TITANIUM GRITTY</span></div>
+<div class="bank"><b>P59</b><span class="pc list" data-k="P59-1 TITANIUM THRASH" title="P59-1 TITANIUM THRASH"><i></i>TITANIUM THRASH</span><span class="pc list" data-k="P59-2 TITANIUM LEAD" title="P59-2 TITANIUM LEAD"><i></i>TITANIUM LEAD</span><span class="pc list" data-k="P59-3 TITANIUM PRIME" title="P59-3 TITANIUM PRIME"><i></i>TITANIUM PRIME</span><span class="pc list" data-k="P59-4 THIRTY ROCKS" title="P59-4 THIRTY ROCKS"><i></i>THIRTY ROCKS</span></div>
+<div class="bank"><b>P60</b><span class="pc list" data-k="P60-1 CITRUS JUICE" title="P60-1 CITRUS JUICE"><i></i>CITRUS JUICE</span><span class="pc list" data-k="P60-2 BEEN HERE BEFORE?" title="P60-2 BEEN HERE BEFORE?"><i></i>BEEN HERE BEFORE?</span><span class="pc list" data-k="P60-3 DEATH BY SWEDEN" title="P60-3 DEATH BY SWEDEN"><i></i>DEATH BY SWEDEN</span><span class="pc list" data-k="P60-4 PLEX PICKIN'" title="P60-4 PLEX PICKIN'"><i></i>PLEX PICKIN'</span></div>
+<div class="bank"><b>P61</b><span class="pc list" data-k="P61-1 QUAD RIDER" title="P61-1 QUAD RIDER"><i></i>QUAD RIDER</span><span class="pc list" data-k="P61-2 ECHO CRUNCH" title="P61-2 ECHO CRUNCH"><i></i>ECHO CRUNCH</span><span class="pc list" data-k="P61-3 100 PERCENTA" title="P61-3 100 PERCENTA"><i></i>100 PERCENTA</span><span class="pc list" data-k="P61-4 AMBIENT TRIADS" title="P61-4 AMBIENT TRIADS"><i></i>AMBIENT TRIADS</span></div>
+<div class="bank"><b>P62</b><span class="pc list" data-k="P62-1 UBER METAL" title="P62-1 UBER METAL"><i></i>UBER METAL</span><span class="pc list" data-k="P62-2 CLASSIC ROCKER" title="P62-2 CLASSIC ROCKER"><i></i>CLASSIC ROCKER</span><span class="pc list" data-k="P62-3 POP ROCK RHYTHM" title="P62-3 POP ROCK RHYTHM"><i></i>POP ROCK RHYTHM</span><span class="pc list" data-k="P62-4 BRUTAL UBERCORE" title="P62-4 BRUTAL UBERCORE"><i></i>BRUTAL UBERCORE</span></div>
+<div class="bank"><b>P63</b><span class="pc list" data-k="P63-1 BIG BOTTOM" title="P63-1 BIG BOTTOM"><i></i>BIG BOTTOM</span><span class="pc list" data-k="P63-2 MOLTEN CORE" title="P63-2 MOLTEN CORE"><i></i>MOLTEN CORE</span><span class="pc bass" data-k="P63-3 STUDIO BASS" title="P63-3 STUDIO BASS"><i></i>STUDIO BASS</span><span class="pc bass" data-k="P63-4 ROCK BASS CRUNCH" title="P63-4 ROCK BASS CRUNCH"><i></i>ROCK BASS CRUNCH</span></div>
+<div class="bank"><b>P64</b><span class="pc bass" data-k="P64-1 MAX-DRIVE BASS" title="P64-1 MAX-DRIVE BASS"><i></i>MAX-DRIVE BASS</span><span class="pc bass" data-k="P64-2 CLEAN ROCK BASS" title="P64-2 CLEAN ROCK BASS"><i></i>CLEAN ROCK BASS</span><span class="pc bass" data-k="P64-3 T WAH BASS" title="P64-3 T WAH BASS"><i></i>T WAH BASS</span><span class="pc bass" data-k="P64-4 SLAP BASS CHORUS" title="P64-4 SLAP BASS CHORUS"><i></i>SLAP BASS CHORUS</span></div>
+<div class="bank"><b>P65</b><span class="pc bass" data-k="P65-1 KINGS BASS" title="P65-1 KINGS BASS"><i></i>KINGS BASS</span><span class="pc bass" data-k="P65-2 DEEP FUZZ BASS" title="P65-2 DEEP FUZZ BASS"><i></i>DEEP FUZZ BASS</span><span class="pc bass" data-k="P65-3 DIST ROCK BASS" title="P65-3 DIST ROCK BASS"><i></i>DIST ROCK BASS</span><span class="pc bass" data-k="P65-4 MONO BASS CLOUD" title="P65-4 MONO BASS CLOUD"><i></i>MONO BASS CLOUD</span></div>
+<div class="bank"><b>P66</b><span class="pc bass" data-k="P66-1 FLANGE BASS" title="P66-1 FLANGE BASS"><i></i>FLANGE BASS</span><span class="pc bass" data-k="P66-2 RAGE BASS" title="P66-2 RAGE BASS"><i></i>RAGE BASS</span><span class="pc bass" data-k="P66-3 SYNTHY OCT BASS" title="P66-3 SYNTHY OCT BASS"><i></i>SYNTHY OCT BASS</span><span class="pc bass" data-k="P66-4 FUZZ BASS" title="P66-4 FUZZ BASS"><i></i>FUZZ BASS</span></div>
+<div class="bank"><b>P67</b><span class="pc bass" data-k="P67-1 AETHER BASS" title="P67-1 AETHER BASS"><i></i>AETHER BASS</span><span class="pc jam" data-k="P67-2 JAM CLEAN" title="P67-2 JAM CLEAN"><i></i>JAM CLEAN</span><span class="pc jam" data-k="P67-3 JAM CRUNCH" title="P67-3 JAM CRUNCH"><i></i>JAM CRUNCH</span><span class="pc jam" data-k="P67-4 JAM DRIVE" title="P67-4 JAM DRIVE"><i></i>JAM DRIVE</span></div>
+<div class="bank"><b>P68</b><span class="pc jam" data-k="P68-1 JAM SOLO" title="P68-1 JAM SOLO"><i></i>JAM SOLO</span><span class="pc jam" data-k="P68-2 JAM -1OCT" title="P68-2 JAM -1OCT"><i></i>JAM -1OCT</span><span class="pc empty"></span><span class="pc empty"></span></div></div>
+    <p class="pnone" id="pnone" hidden data-i18n="search_none">일치하는 패치가 없습니다.</p>
+    <div class="ctlbox">
+      <h4 data-i18n="ctl_h">패치의 풋스위치 배치 규칙</h4>
+      <ul><li data-i18n="ctl_1"><b>채널 전환</b> — CTL이 AMP A/B를 바꿉니다 (AMP1 = A, AMP2 = B)</li><li data-i18n="ctl_2"><b>솔로</b> — CTL로 EQ2의 미드·레벨 부스트를 켭니다</li><li data-i18n="ctl_3"><b>트리거</b> — 효과를 내는 FX 블록을 CTL로 켜고 끕니다</li><li data-i18n="ctl_4"><b>CTL3</b> — 튜너 (템포가 중요한 패치는 탭 템포)</li></ul>
+    </div>
   </div>
 </section>
 
@@ -392,6 +509,7 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
     <details><summary data-i18n="q4">루퍼나 SEND/RETURN이 있나요?</summary><p data-i18n="a4">현재 버전에는 루퍼, 하모니스트, 외부 SEND/RETURN이 없습니다.</p></details>
     <details><summary data-i18n="q5">내가 만든 패치는 어디에 저장되나요?</summary><p data-i18n="a5"><code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>에 저장되며, 모든 DAW와 인스턴스가 같은 사용자 패치를 공유합니다. 백업할 때는 이 파일을 복사해 두세요.</p></details>
     <details><summary data-i18n="q6">업데이트 후 플러그인이 다시 막혀요.</summary><p data-i18n="a6">새로 내려받은 파일에는 다시 격리 속성이 붙습니다. 새 번들을 복사한 뒤 설치 3단계의 <code>xattr</code> 명령을 한 번 더 실행하세요.</p></details>
+    <details><summary data-i18n="q8">베이스 기타에도 쓸 수 있나요?</summary><p data-i18n="a8">네. P63-3 ~ P67-1에 베이스 기타용 패치 15개(클린·드라이브·퍼즈·슬랩 코러스·옥타브 등)가 있고, P67-2 ~ P68-2에는 잼 연주용 패치 5개가 있습니다.</p></details>
     <details><summary data-i18n="q7">버그는 어디로 알리나요?</summary><p data-i18n="a7"><a data-repo="issues" href="#">GitHub Issues</a>에 macOS 버전, DAW와 플러그인 형식, 재현 방법을 남겨 주세요. 메일은 <a href="mailto:jayusop@gmail.com">jayusop@gmail.com</a>.</p></details>
   </div>
 </section>
@@ -420,13 +538,13 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
   "fr": "Onyx Rig pour macOS — Multi-effets guitare en plug-in"
  },
  "meta_desc": {
-  "ko": "하드웨어 멀티 이펙터의 블록 체인·6노브 에디트·패치 뱅크·CTL·익스프레션 페달을 옮긴 macOS 기타 플러그인. 앰프 11종, 캐비닛 8종 + 사용자 IR, OD/DS 12종, FX 14종. VST3 · AU · Standalone.",
-  "en": "A macOS guitar plug-in that brings the block chain, 6-knob editing, patch banks, CTL switches and expression pedal of a hardware multi-effects unit to your DAW. 11 amps, 8 cabinets + user IRs, 12 drives, 14 FX. VST3 · AU · Standalone.",
-  "en-GB": "A macOS guitar plug-in that brings the block chain, 6-knob editing, patch banks, CTL switches and expression pedal of a hardware multi-effects unit to your DAW. 11 amps, 8 cabinets + user IRs, 12 drives, 14 FX. VST3 · AU · Standalone.",
-  "zh": "将硬件综合效果器的模块链、6 旋钮编辑、音色库、CTL 开关和表情踏板搬进 DAW 的 macOS 吉他插件。11 种音箱、8 种箱体 + 用户 IR、12 种过载/失真、14 种效果。VST3 · AU · Standalone。",
-  "zh-Hant": "將硬體綜合效果器的模組鏈、6 旋鈕編輯、音色庫、CTL 開關和表情踏板搬進 DAW 的 macOS 吉他外掛。11 種音箱、8 種箱體 + 使用者 IR、12 種過載/失真、14 種效果。VST3 · AU · Standalone。",
-  "ja": "ハードウェア・マルチエフェクターのブロックチェーン、6ノブ編集、パッチバンク、CTLスイッチ、エクスプレッションペダルを DAW に持ち込む macOS ギタープラグイン。アンプ11種、キャビネット8種+ユーザーIR、OD/DS 12種、FX 14種。VST3 · AU · Standalone。",
-  "fr": "Un plug-in guitare pour macOS qui apporte dans votre STAN la chaîne de blocs, l'édition à 6 potards, les banques de patchs, les commutateurs CTL et la pédale d'expression d'un multi-effets matériel. 11 amplis, 8 baffles + IR utilisateur, 12 saturations, 14 effets. VST3 · AU · Standalone."
+  "ko": "하드웨어 멀티 이펙터의 블록 체인·6노브 에디트·패치 뱅크·CTL·익스프레션 페달을 옮긴 macOS 기타 플러그인. 앰프 11종, 캐비닛 8종 + 사용자 IR, OD/DS 12종, FX 14종, 팩토리 패치 270개. VST3 · AU · Standalone.",
+  "en": "A macOS guitar plug-in that brings the block chain, 6-knob editing, patch banks, CTL switches and expression pedal of a hardware multi-effects unit to your DAW. 11 amps, 8 cabinets + user IRs, 12 drives, 14 FX, 270 factory patches. VST3 · AU · Standalone.",
+  "en-GB": "A macOS guitar plug-in that brings the block chain, 6-knob editing, patch banks, CTL switches and expression pedal of a hardware multi-effects unit to your DAW. 11 amps, 8 cabinets + user IRs, 12 drives, 14 FX, 270 factory patches. VST3 · AU · Standalone.",
+  "zh": "将硬件综合效果器的模块链、6 旋钮编辑、音色库、CTL 开关和表情踏板搬进 DAW 的 macOS 吉他插件。11 种音箱、8 种箱体 + 用户 IR、12 种过载/失真、14 种效果、270 个出厂音色。VST3 · AU · Standalone。",
+  "zh-Hant": "將硬體綜合效果器的模組鏈、6 旋鈕編輯、音色庫、CTL 開關和表情踏板搬進 DAW 的 macOS 吉他外掛。11 種音箱、8 種箱體 + 使用者 IR、12 種過載/失真、14 種效果、270 個出廠音色。VST3 · AU · Standalone。",
+  "ja": "ハードウェア・マルチエフェクターのブロックチェーン、6ノブ編集、パッチバンク、CTLスイッチ、エクスプレッションペダルを DAW に持ち込む macOS ギタープラグイン。アンプ11種、キャビネット8種+ユーザーIR、OD/DS 12種、FX 14種、ファクトリーパッチ270個。VST3 · AU · Standalone。",
+  "fr": "Un plug-in guitare pour macOS qui apporte dans votre STAN la chaîne de blocs, l'édition à 6 potards, les banques de patchs, les commutateurs CTL et la pédale d'expression d'un multi-effets matériel. 11 amplis, 8 baffles + IR utilisateur, 12 saturations, 14 effets, 270 patchs d'usine. VST3 · AU · Standalone."
  },
  "nav_features": {
   "ko": "기능",
@@ -645,13 +763,13 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
   "fr": "Banques de patchs &amp; CTL"
  },
  "f5_p": {
-  "ko": "프리셋 20개와 사용자 슬롯 200개(U01-1 … U50-4). CTL 1–3에 블록 토글, 탭 템포, 튜너, AMP A/B를 할당합니다.",
-  "en": "20 factory presets and 200 user slots (U01-1 … U50-4). Assign block toggles, tap tempo, tuner or AMP A/B to CTL 1–3.",
-  "en-GB": "20 factory presets and 200 user slots (U01-1 … U50-4). Assign block toggles, tap tempo, tuner or AMP A/B to CTL 1–3.",
-  "zh": "20 个出厂音色和 200 个用户位置（U01-1 … U50-4）。CTL 1–3 可分配模块开关、Tap Tempo、调音器或 AMP A/B。",
-  "zh-Hant": "20 個出廠音色和 200 個使用者位置（U01-1 … U50-4）。CTL 1–3 可分配模組開關、Tap Tempo、調音器或 AMP A/B。",
-  "ja": "プリセット20個とユーザースロット200個（U01-1 … U50-4）。CTL 1–3 にブロックのトグル、タップテンポ、チューナー、AMP A/B を割り当てられます。",
-  "fr": "20 presets d'usine et 200 emplacements utilisateur (U01-1 … U50-4). Assignez à CTL 1–3 l'activation d'un bloc, le tap tempo, l'accordeur ou AMP A/B."
+  "ko": "팩토리 패치 270개(P01–P68)와 사용자 슬롯 200개(U01-1 … U50-4). CTL 1–3에 블록 토글, 탭 템포, 튜너, AMP A/B를 할당합니다.",
+  "en": "270 factory patches (P01–P68) and 200 user slots (U01-1 … U50-4). Assign block toggles, tap tempo, tuner or AMP A/B to CTL 1–3.",
+  "en-GB": "270 factory patches (P01–P68) and 200 user slots (U01-1 … U50-4). Assign block toggles, tap tempo, tuner or AMP A/B to CTL 1–3.",
+  "zh": "270 个出厂音色（P01–P68）和 200 个用户位置（U01-1 … U50-4）。CTL 1–3 可分配模块开关、Tap Tempo、调音器或 AMP A/B。",
+  "zh-Hant": "270 個出廠音色（P01–P68）和 200 個使用者位置（U01-1 … U50-4）。CTL 1–3 可分配模組開關、Tap Tempo、調音器或 AMP A/B。",
+  "ja": "ファクトリーパッチ270個（P01–P68）とユーザースロット200個（U01-1 … U50-4）。CTL 1–3 にブロックのトグル、タップテンポ、チューナー、AMP A/B を割り当てられます。",
+  "fr": "270 patchs d'usine (P01–P68) et 200 emplacements utilisateur (U01-1 … U50-4). Assignez à CTL 1–3 l'activation d'un bloc, le tap tempo, l'accordeur ou AMP A/B."
  },
  "f6_h": {
   "ko": "스필오버 &amp; 템포 싱크",
@@ -888,13 +1006,13 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
   "fr": "Utiliser le panneau"
  },
  "panel_sub": {
-  "ko": "노브는 더블클릭하면 기본값, <kbd>Shift</kbd>를 누른 채 드래그하면 미세 조정입니다.",
-  "en": "Double-click a knob to reset it; hold <kbd>Shift</kbd> while dragging for fine adjustment.",
-  "en-GB": "Double-click a knob to reset it; hold <kbd>Shift</kbd> while dragging for fine adjustment.",
-  "zh": "双击旋钮恢复默认值，按住 <kbd>Shift</kbd> 拖动可微调。",
-  "zh-Hant": "雙擊旋鈕恢復預設值，按住 <kbd>Shift</kbd> 拖動可微調。",
-  "ja": "ノブはダブルクリックで初期値、<kbd>Shift</kbd> を押しながらドラッグで微調整です。",
-  "fr": "Double-cliquez sur un potard pour le réinitialiser ; maintenez <kbd>Maj</kbd> en glissant pour un réglage fin."
+  "ko": "푸른 백라이트 LCD와 조명이 들어간 풋스위치 이름표 덕분에 어두운 곳에서도 잘 읽힙니다. 노브는 더블클릭하면 기본값, <kbd>Shift</kbd>를 누른 채 드래그하면 미세 조정입니다.",
+  "en": "A blue backlit LCD and lit footswitch scribble strips keep everything readable, even in a dark room. Double-click a knob to reset it; hold <kbd>Shift</kbd> while dragging for fine adjustment.",
+  "en-GB": "A blue backlit LCD and lit footswitch scribble strips keep everything readable, even in a dark room. Double-click a knob to reset it; hold <kbd>Shift</kbd> while dragging for fine adjustment.",
+  "zh": "蓝色背光 LCD 和带照明的踏板名称条，即使在昏暗环境中也清晰易读。双击旋钮恢复默认值，按住 <kbd>Shift</kbd> 拖动可微调。",
+  "zh-Hant": "藍色背光 LCD 和帶照明的踏板名稱條，即使在昏暗環境中也清晰易讀。雙擊旋鈕恢復預設值，按住 <kbd>Shift</kbd> 拖動可微調。",
+  "ja": "青いバックライト LCD と光るフットスイッチのネームストリップで、暗い場所でもよく読めます。ノブはダブルクリックで初期値、<kbd>Shift</kbd> を押しながらドラッグで微調整です。",
+  "fr": "Un écran LCD rétroéclairé bleu et des bandeaux de noms éclairés au-dessus des commutateurs restent lisibles même dans le noir. Double-cliquez sur un potard pour le réinitialiser ; maintenez <kbd>Maj</kbd> en glissant pour un réglage fin."
  },
  "th_ctl": {
   "ko": "조작부",
@@ -1005,13 +1123,13 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
   "fr": "Accordeur (sourdine au choix), tap tempo, synchro sur le tempo de l'hôte"
  },
  "patches_h": {
-  "ko": "팩토리 프리셋 20개",
-  "en": "20 factory presets",
-  "en-GB": "20 factory presets",
-  "zh": "20 个出厂音色",
-  "zh-Hant": "20 個出廠音色",
-  "ja": "ファクトリープリセット20個",
-  "fr": "20 presets d'usine"
+  "ko": "팩토리 프리셋 270개",
+  "en": "270 factory presets",
+  "en-GB": "270 factory presets",
+  "zh": "270 个出厂音色",
+  "zh-Hant": "270 個出廠音色",
+  "ja": "ファクトリープリセット270個",
+  "fr": "270 presets d'usine"
  },
  "inst_h2": {
   "ko": "설치하기",
@@ -1399,6 +1517,159 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
   "zh-Hant": "基於 <a href=\"https://juce.com\">JUCE</a>（AGPLv3）構建",
   "ja": "<a href=\"https://juce.com\">JUCE</a>（AGPLv3）で開発",
   "fr": "Développé avec <a href=\"https://juce.com\">JUCE</a> (AGPLv3)"
+ },
+ "patches_sub": {
+  "ko": "클린·크런치·하이게인·리드부터 앰비언트, 어쿠스틱·오르간·신스 계열, 베이스 기타용 패치까지 모두 Onyx Rig 블록으로 직접 만든 사운드입니다. 패치 레벨은 렌더링 측정으로 고르게 맞췄습니다.",
+  "en": "From clean, crunch, high-gain and lead to ambient, acoustic-, organ- and synth-style sounds and bass guitar patches — every one voiced directly on Onyx Rig's own blocks, with levels matched by rendered measurement.",
+  "en-GB": "From clean, crunch, high-gain and lead to ambient, acoustic-, organ- and synth-style sounds and bass guitar patches — every one voiced directly on Onyx Rig's own blocks, with levels matched by rendered measurement.",
+  "zh": "从清音、轻失真、高增益、主音到氛围、原声/风琴/合成器风格以及贝斯音色，全部直接用 Onyx Rig 自己的模块调制，并通过渲染测量统一了音量。",
+  "zh-Hant": "從清音、輕失真、高增益、主音到氛圍、原聲/風琴/合成器風格以及貝斯音色，全部直接用 Onyx Rig 自己的模組調製，並透過渲染測量統一了音量。",
+  "ja": "クリーン、クランチ、ハイゲイン、リードからアンビエント、アコースティック・オルガン・シンセ系、ベースギター用パッチまで、すべて Onyx Rig のブロックで作り込んだサウンドです。パッチレベルはレンダリング測定で揃えています。",
+  "fr": "Du clair, crunch, high-gain et lead jusqu'aux sons ambient, façon acoustique, orgue ou synthé, et aux patchs pour basse — tous réglés directement sur les blocs d'Onyx Rig, avec des niveaux alignés par mesure de rendu."
+ },
+ "bank_base": {
+  "ko": "P01–P05 · 기본 뱅크",
+  "en": "P01–P05 · Core banks",
+  "en-GB": "P01–P05 · Core banks",
+  "zh": "P01–P05 · 基础音色库",
+  "zh-Hant": "P01–P05 · 基礎音色庫",
+  "ja": "P01–P05 · 基本バンク",
+  "fr": "P01–P05 · Banques de base"
+ },
+ "bank_list": {
+  "ko": "P06–P68 · 사운드 리스트 250개 (일부)",
+  "en": "P06–P68 · 250-patch sound list (selection)",
+  "en-GB": "P06–P68 · 250-patch sound list (selection)",
+  "zh": "P06–P68 · 250 个音色列表（节选）",
+  "zh-Hant": "P06–P68 · 250 個音色列表（節選）",
+  "ja": "P06–P68 · サウンドリスト250個（抜粋）",
+  "fr": "P06–P68 · Liste de 250 sons (extrait)"
+ },
+ "ctl_h": {
+  "ko": "패치의 풋스위치 배치 규칙",
+  "en": "Footswitch layout in the patches",
+  "en-GB": "Footswitch layout in the patches",
+  "zh": "音色中的踏板分配规则",
+  "zh-Hant": "音色中的踏板分配規則",
+  "ja": "パッチのフットスイッチ割り当て",
+  "fr": "Commutateurs dans les patchs"
+ },
+ "ctl_1": {
+  "ko": "<b>채널 전환</b> — CTL이 AMP A/B를 바꿉니다 (AMP1 = A, AMP2 = B)",
+  "en": "<b>Channel select</b> — a CTL switches AMP A/B (AMP1 = A, AMP2 = B)",
+  "en-GB": "<b>Channel select</b> — a CTL switches AMP A/B (AMP1 = A, AMP2 = B)",
+  "zh": "<b>通道切换</b> —— CTL 切换 AMP A/B（AMP1 = A，AMP2 = B）",
+  "zh-Hant": "<b>通道切換</b> —— CTL 切換 AMP A/B（AMP1 = A，AMP2 = B）",
+  "ja": "<b>チャンネル切り替え</b> — CTL で AMP A/B を切り替え（AMP1 = A、AMP2 = B）",
+  "fr": "<b>Changement de canal</b> — un CTL bascule AMP A/B (AMP1 = A, AMP2 = B)"
+ },
+ "ctl_2": {
+  "ko": "<b>솔로</b> — CTL로 EQ2의 미드·레벨 부스트를 켭니다",
+  "en": "<b>Solo</b> — a CTL turns on an EQ2 mid/level boost",
+  "en-GB": "<b>Solo</b> — a CTL turns on an EQ2 mid/level boost",
+  "zh": "<b>独奏</b> —— 用 CTL 打开 EQ2 的中频/电平提升",
+  "zh-Hant": "<b>獨奏</b> —— 用 CTL 開啟 EQ2 的中頻/電平提升",
+  "ja": "<b>ソロ</b> — CTL で EQ2 のミッド・レベルブーストを ON",
+  "fr": "<b>Solo</b> — un CTL active un boost médiums/niveau sur EQ2"
+ },
+ "ctl_3": {
+  "ko": "<b>트리거</b> — 효과를 내는 FX 블록을 CTL로 켜고 끕니다",
+  "en": "<b>Trigger</b> — a CTL toggles the FX block that plays the effect",
+  "en-GB": "<b>Trigger</b> — a CTL toggles the FX block that plays the effect",
+  "zh": "<b>触发</b> —— 用 CTL 开关产生效果的 FX 模块",
+  "zh-Hant": "<b>觸發</b> —— 用 CTL 開關產生效果的 FX 模組",
+  "ja": "<b>トリガー</b> — エフェクトを鳴らす FX ブロックを CTL で ON/OFF",
+  "fr": "<b>Déclencheur</b> — un CTL active le bloc FX qui produit l'effet"
+ },
+ "ctl_4": {
+  "ko": "<b>CTL3</b> — 튜너 (템포가 중요한 패치는 탭 템포)",
+  "en": "<b>CTL3</b> — tuner (tap tempo on tempo-driven patches)",
+  "en-GB": "<b>CTL3</b> — tuner (tap tempo on tempo-driven patches)",
+  "zh": "<b>CTL3</b> —— 调音器（依赖速度的音色则为 Tap Tempo）",
+  "zh-Hant": "<b>CTL3</b> —— 調音器（依賴速度的音色則為 Tap Tempo）",
+  "ja": "<b>CTL3</b> — チューナー（テンポが重要なパッチはタップテンポ）",
+  "fr": "<b>CTL3</b> — accordeur (tap tempo sur les patchs rythmés)"
+ },
+ "q8": {
+  "ko": "베이스 기타에도 쓸 수 있나요?",
+  "en": "Can I use it with a bass guitar?",
+  "en-GB": "Can I use it with a bass guitar?",
+  "zh": "贝斯也能用吗？",
+  "zh-Hant": "貝斯也能用嗎？",
+  "ja": "ベースギターにも使えますか？",
+  "fr": "Puis-je l'utiliser avec une basse ?"
+ },
+ "a8": {
+  "ko": "네. P63-3 ~ P67-1에 베이스 기타용 패치 15개(클린·드라이브·퍼즈·슬랩 코러스·옥타브 등)가 있고, P67-2 ~ P68-2에는 잼 연주용 패치 5개가 있습니다.",
+  "en": "Yes. P63-3 to P67-1 hold 15 bass guitar patches (clean, drive, fuzz, slap chorus, octave and more), and P67-2 to P68-2 hold 5 jam patches.",
+  "en-GB": "Yes. P63-3 to P67-1 hold 15 bass guitar patches (clean, drive, fuzz, slap chorus, octave and more), and P67-2 to P68-2 hold 5 jam patches.",
+  "zh": "可以。P63-3 ~ P67-1 是 15 个贝斯音色（清音、过载、法兹、Slap 合唱、八度等），P67-2 ~ P68-2 是 5 个即兴演奏音色。",
+  "zh-Hant": "可以。P63-3 ~ P67-1 是 15 個貝斯音色（清音、過載、法茲、Slap 合唱、八度等），P67-2 ~ P68-2 是 5 個即興演奏音色。",
+  "ja": "はい。P63-3 〜 P67-1 にベースギター用パッチ15個（クリーン、ドライブ、ファズ、スラップコーラス、オクターブなど）、P67-2 〜 P68-2 にジャム用パッチ5個があります。",
+  "fr": "Oui. P63-3 à P67-1 contiennent 15 patchs pour basse (clair, drive, fuzz, slap chorus, octave…), et P67-2 à P68-2 5 patchs pour jammer."
+ },
+ "bank_all": {
+  "ko": "P01–P68 · 전체 270개",
+  "en": "P01–P68 · all 270 patches",
+  "en-GB": "P01–P68 · all 270 patches",
+  "zh": "P01–P68 · 全部 270 个",
+  "zh-Hant": "P01–P68 · 全部 270 個",
+  "ja": "P01–P68 · 全270個",
+  "fr": "P01–P68 · les 270 patchs"
+ },
+ "search_ph": {
+  "ko": "패치 이름이나 번호로 찾기 (예: BASS, P12)",
+  "en": "Search by name or number (e.g. BASS, P12)",
+  "en-GB": "Search by name or number (e.g. BASS, P12)",
+  "zh": "按名称或编号查找（例：BASS、P12）",
+  "zh-Hant": "按名稱或編號查詢（例：BASS、P12）",
+  "ja": "名前や番号で検索（例: BASS、P12）",
+  "fr": "Chercher par nom ou numéro (ex. BASS, P12)"
+ },
+ "search_none": {
+  "ko": "일치하는 패치가 없습니다.",
+  "en": "No matching patches.",
+  "en-GB": "No matching patches.",
+  "zh": "没有匹配的音色。",
+  "zh-Hant": "沒有匹配的音色。",
+  "ja": "該当するパッチはありません。",
+  "fr": "Aucun patch correspondant."
+ },
+ "g_core": {
+  "ko": "기본 뱅크",
+  "en": "Core banks",
+  "en-GB": "Core banks",
+  "zh": "基础音色库",
+  "zh-Hant": "基礎音色庫",
+  "ja": "基本バンク",
+  "fr": "Banques de base"
+ },
+ "g_list": {
+  "ko": "사운드 리스트",
+  "en": "Sound list",
+  "en-GB": "Sound list",
+  "zh": "音色列表",
+  "zh-Hant": "音色列表",
+  "ja": "サウンドリスト",
+  "fr": "Liste de sons"
+ },
+ "g_bass": {
+  "ko": "베이스 기타",
+  "en": "Bass guitar",
+  "en-GB": "Bass guitar",
+  "zh": "贝斯",
+  "zh-Hant": "貝斯",
+  "ja": "ベースギター",
+  "fr": "Basse"
+ },
+ "g_jam": {
+  "ko": "잼",
+  "en": "Jam",
+  "en-GB": "Jam",
+  "zh": "即兴",
+  "zh-Hant": "即興",
+  "ja": "ジャム",
+  "fr": "Jam"
  }
 };
   const LIC_FILE = {"ko": "LICENSE.ko.md", "en": "LICENSE", "en-GB": "LICENSE", "zh": "LICENSE", "ja": "LICENSE", "fr": "LICENSE", "zh-Hant": "LICENSE"};
@@ -1462,6 +1733,7 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
     document.querySelector('meta[name="description"]').setAttribute("content", tr("meta_desc"));
     document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = tr(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = tr(el.dataset.i18nAlt); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
     document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", tr(el.dataset.i18nAria)); });
     const sel = document.getElementById("lang");
     sel.value = lang;
@@ -1491,6 +1763,26 @@ xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
       }).catch(() => {});
     });
   });
+
+  /* factory patch search */
+  (function () {
+    const input = document.getElementById("psearch"), rows = document.querySelectorAll("#plist .bank"), none = document.getElementById("pnone");
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toUpperCase().replace(/\s+/g, " ");
+      let shown = 0;
+      rows.forEach(row => {
+        let any = false;
+        row.querySelectorAll(".pc[data-k]").forEach(c => {
+          const hit = !q || c.dataset.k.includes(q);
+          c.classList.toggle("dim", !!q && !hit);
+          if (hit) any = true;
+        });
+        row.hidden = !!q && !any;
+        if (!row.hidden) shown++;
+      });
+      none.hidden = shown > 0;
+    });
+  })();
 
   setLanguage(pickLanguage());
 </script>
