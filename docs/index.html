@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onyx Rig for macOS — 기타 멀티 이펙트 플러그인</title>
+<meta name="description" content="하드웨어 멀티 이펙터의 블록 체인·6노브 에디트·패치 뱅크·CTL·익스프레션 페달을 옮긴 macOS 기타 플러그인. 앰프 11종, 캐비닛 8종 + 사용자 IR, OD/DS 12종, FX 14종. VST3 · AU · Standalone.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0c; --bg2:#131416; --panel:#1a1b1e; --line:#2a2c31;
+    --text:#eceef2; --muted:#a2a7b0; --dim:#6f747d;
+    --red:#ff3b30; --amber:#ff8a2e; --ice:#4fc3ff;
+    --grad:linear-gradient(90deg,#ff8a2e,#ff3b30 60%,#e0245e);
+    --lcd-bg:#05080a; --lcd:#e9f4ff; --lcd-dim:#5d6b78;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--ice);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  code{font-size:.9em;background:#1d1f23;border-radius:5px;padding:1px 5px;color:#e6e8ec}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  @media (max-width:600px){.wrap{padding:0 16px}.step{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}.path{white-space:normal!important}}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(11,11,12,.84);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
+  nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);letter-spacing:.02em}
+  nav .brand img{width:26px;height:26px;border-radius:6px}
+  nav .links{margin-left:auto;display:flex;gap:20px;font-size:14px}
+  nav .links a{color:var(--muted)}
+  nav .links a:hover{color:var(--text);text-decoration:none}
+  @media (max-width:820px){nav .links a:not(.gh){display:none}}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:88px 0 72px}
+  .hero::before{content:"";position:absolute;inset:-40% -10% auto -10%;height:120%;background:
+     radial-gradient(40% 50% at 25% 40%,rgba(255,138,46,.12),transparent 70%),
+     radial-gradient(40% 50% at 78% 30%,rgba(255,59,48,.14),transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+  @media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+  .hero-icon{width:96px;height:96px;margin-bottom:20px;border-radius:22px;filter:drop-shadow(0 12px 30px rgba(255,59,48,.3))}
+  h1{font-size:clamp(34px,5vw,54px);line-height:1.15;margin:0 0 18px;font-weight:900;letter-spacing:-.02em}
+  h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:18px;color:var(--muted);margin:0 0 30px;max-width:540px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid var(--line);color:var(--text);background:var(--panel);transition:transform .15s,border-color .15s}
+  .btn:hover{text-decoration:none;transform:translateY(-1px);border-color:var(--red)}
+  .btn.primary{background:var(--grad);color:#fff;border:none}
+  .btn svg{width:18px;height:18px}
+  .req{margin-top:16px;font-size:13px;color:var(--dim)}
+  .req b{color:var(--muted);font-weight:500}
+
+  /* panel mock */
+  .mock{background:linear-gradient(180deg,#23252a,#141517);border:1px solid #2e3036;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.06) inset;padding:18px;max-width:480px;justify-self:center;width:100%}
+  .mock-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font:700 11px "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#c9ccd2}
+  .mock-top .led{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+  .lcd{background:var(--lcd-bg);border:1px solid #1d242b;border-radius:10px;padding:12px 12px 10px;box-shadow:inset 0 0 30px rgba(79,195,255,.07);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  .lcd-h{display:flex;justify-content:space-between;font-size:11px;color:var(--lcd-dim);margin-bottom:10px}
+  .lcd-h b{color:var(--lcd);font-weight:500}
+  .lcd-chain{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}
+  .lcd-chain .b{font-size:8.5px;font-weight:700;padding:3px 4px;border-radius:3px;background:var(--c);color:#05080a;line-height:1.2}
+  .lcd-chain .b.off{background:transparent;border:1px dashed #33404b;color:#4a5864}
+  .lcd-chain .b.sel{outline:1.5px solid var(--lcd);outline-offset:1.5px}
+  .lcd-p{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:9.5px;text-align:center;border-top:1px solid #142029;padding-top:8px}
+  .lcd-p span{color:var(--lcd-dim)}
+  .lcd-p b{display:block;color:var(--lcd);font-weight:500;font-size:11px}
+  .knobs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 4px 12px}
+  .knob{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4d55,#1b1c20 70%);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 0 2px #0c0d0e;position:relative;transform:rotate(var(--r))}
+  .knob::after{content:"";position:absolute;left:50%;top:9%;width:2px;height:30%;margin-left:-1px;border-radius:2px;background:#f2f3f5}
+  .fs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .fs span{font:600 8.5px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#8b9099;text-align:center;padding:16px 0 5px;border-radius:8px;background:linear-gradient(180deg,#2b2d33,#1a1b1f);border:1px solid #33363c;position:relative}
+  .fs span::before{content:"";position:absolute;top:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#3a2020}
+  .fs span.on::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .fs span.g::before{background:#35d07f;box-shadow:0 0 8px #35d07f}
+
+  /* sections */
+  section{padding:80px 0;border-top:1px solid var(--line)}
+  .eyebrow{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;color:var(--red);text-transform:uppercase;margin-bottom:10px}
+  h2{font-size:clamp(26px,3.4vw,36px);line-height:1.25;margin:0 0 14px;font-weight:900;letter-spacing:-.015em}
+  .sub{color:var(--muted);max-width:660px;margin:0 0 40px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .feat{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .feat .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;background:rgba(255,59,48,.12);color:var(--red)}
+  .feat .ic svg{width:20px;height:20px}
+  .feat h3{margin:0 0 6px;font-size:17px}
+  .feat p{margin:0;color:var(--muted);font-size:14.5px}
+
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:8px 0 28px}
+  .node{flex:1 1 150px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px}
+  .node b{display:block;font-size:14.5px;margin-bottom:2px}
+  .node span{color:var(--dim);font-size:12.5px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em}
+  .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--red)}
+  .node.hl{border-color:var(--red);background:linear-gradient(180deg,rgba(255,59,48,.12),var(--bg2))}
+  @media (max-width:760px){.flow{flex-direction:column}.arrow{transform:rotate(90deg);height:28px}}
+  .points{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .point{border-left:2px solid var(--red);padding:4px 0 4px 14px}
+  .point b{display:block;margin-bottom:3px}
+  .point span{color:var(--muted);font-size:14px}
+  h3.models{margin:56px 0 16px;font-size:20px}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .mcard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .mcard h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+  .mcard h3 em{font:500 12px "JetBrains Mono",ui-monospace,Menlo,monospace;font-style:normal;color:var(--red)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font:500 11px "JetBrains Mono",ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:5px;background:#0d0e10;border:1px solid var(--line);color:#cfd3da}
+  .sep{flex-basis:100%;height:0}
+  .mnote{margin:14px 0 0;color:var(--dim);font-size:13.5px}
+
+  /* panel table */
+  .tablebox{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;max-width:900px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  th{color:var(--dim);font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+  td{color:var(--muted)}
+  .pl{font:600 12px "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--text);white-space:nowrap}
+  h3.patches{margin:44px 0 14px;font-size:20px}
+  .patchgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:900px}
+  @media (max-width:760px){.patchgrid{grid-template-columns:repeat(2,1fr)}}
+  .patch{font:500 12px "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--lcd-bg);border:1px solid #1d242b;border-radius:8px;padding:10px 12px;color:var(--lcd)}
+  .patch i{font-style:normal;color:var(--ice);margin-right:8px}
+
+  /* steps */
+  .steps{counter-reset:s;display:grid;gap:14px;max-width:820px}
+  .step{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .step::before{content:counter(s);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:18px;background:var(--grad);color:#fff}
+  .step h3{margin:2px 0 6px;font-size:17px}
+  .step p{margin:0 0 8px;color:var(--muted);font-size:14.5px}
+  .step p:last-child{margin-bottom:0}
+  .path{color:var(--text);background:#22252a;border-radius:6px;padding:1px 7px;font-size:13.5px;white-space:nowrap}
+  pre{background:#08090a;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.6;margin:10px 0 0;color:#d6dae2;position:relative}
+  pre .c{color:var(--dim)}
+  .copy{position:absolute;top:8px;right:8px;font:500 11px "Noto Sans KR";background:#22252a;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}
+  .copy:hover{color:var(--text)}
+  .note{margin-top:22px;max-width:820px;border:1px solid rgba(255,138,46,.35);background:rgba(255,138,46,.06);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--muted)}
+  .note b{color:var(--text)}
+  kbd{background:#22252a;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12.5px;color:var(--text)}
+
+  /* faq */
+  details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px;max-width:820px}
+  summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--red);font-weight:400;font-size:20px;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin:10px 0 0;color:var(--muted);font-size:14.5px}
+
+  footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--dim);font-size:13.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+  footer a{color:var(--muted)}
+
+  /* language picker */
+  .lang{position:relative;display:flex;align-items:center;gap:6px;margin-left:8px;color:var(--muted);font-size:13px}
+  .lang svg{width:16px;height:16px;flex:none}
+  .lang select{appearance:none;-webkit-appearance:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 26px 5px 9px;font:500 13px inherit;font-family:inherit;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+  .lang select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  @media (max-width:820px){nav .links{margin-left:auto}}
+  /* CJK font stacks */
+  html:lang(ja) body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans KR",-apple-system,sans-serif}
+  html:lang(zh-Hans) body{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans KR",-apple-system,sans-serif}
+  html:lang(zh-Hant) body{font-family:"PingFang TC","Noto Sans TC","Noto Sans KR",-apple-system,sans-serif}
+  html:lang(ja) h1,html:lang(zh-Hans) h1,html:lang(zh-Hant) h1{letter-spacing:0}
+  pre code{font:inherit;color:inherit;background:none;padding:0}
+  /* license */
+  .lic{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .lic-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .lic-card h3{margin:0 0 10px;font-size:17px}
+  .lic-card p{margin:0;color:var(--muted);font-size:14.5px}
+  .lic-card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+  .lic-card li{margin:4px 0}
+  .lic-card.ok{border-color:rgba(53,208,127,.35)}
+  .lic-card.ok h3{color:#35d07f}
+  .lic-card.no{border-color:rgba(255,138,46,.4)}
+  .lic-card.no h3{color:var(--amber)}
+  .lic-more{margin:18px 0 0;font-size:14.5px;display:flex;gap:24px;flex-wrap:wrap}
+  h1,h2,h3{text-wrap:balance}
+  html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}
+  html:lang(ja) body,html:lang(zh-Hans) body,html:lang(zh-Hant) body{line-break:strict;overflow-wrap:break-word}
+  html:lang(ja) h2,html:lang(ja) h3{word-break:auto-phrase}
+  html:lang(ja) h1,html:lang(zh-Hans) h1,html:lang(zh-Hant) h1{font-size:clamp(30px,4.4vw,48px);line-height:1.25}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="">Onyx Rig</a>
+    <div class="links">
+      <a href="#features" data-i18n="nav_features">기능</a>
+      <a href="#chain" data-i18n="nav_chain">신호 체인</a>
+      <a href="#panel" data-i18n="nav_panel">패널</a>
+      <a href="#install" data-i18n="nav_install">설치</a>
+      <a href="#license" data-i18n="nav_license">라이선스</a>
+      <a href="#faq">FAQ</a>
+      <a class="gh" data-repo="" href="#">GitHub ↗</a>
+    </div>
+    <label class="lang">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+      <select id="lang" aria-label="Language">
+        <option value="ko">한국어</option>
+        <option value="en">English (US)</option>
+        <option value="en-GB">English (UK)</option>
+        <option value="zh">简体中文</option>
+        <option value="zh-Hant">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="fr">Français</option>
+      </select>
+    </label>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <img class="hero-icon" src="icon.png" alt="Onyx Rig 아이콘" data-i18n-alt="icon_alt">
+      <h1 data-i18n="hero_h1">페달보드 한 대를,<br><span class="g">DAW 안으로.</span></h1>
+      <p data-i18n="hero_lead" class="lead">하드웨어 멀티 이펙터의 조작 체계 — 블록 체인, 6노브 에디트, 패치 뱅크, CTL 스위치, 익스프레션 페달, 튜너 — 를 블랙 패널로 옮긴 macOS 기타 플러그인입니다. 앰프·캐비닛·이펙트 모델은 모두 독자 DSP로 설계했습니다.</p>
+      <div class="cta">
+        <a class="btn primary" data-repo="releases/latest/download/OnyxRig-macOS.zip" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+          <span data-i18n="btn_download">최신 버전 다운로드</span>
+        </a>
+        <a class="btn" data-repo="releases" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span data-i18n="btn_releases">모든 버전 · 변경 내역</span>
+        </a>
+      </div>
+      <p data-i18n="req" class="req"><b>macOS 12 Monterey</b> 이상 · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · 무료 (AGPL-3.0)</p>
+    </div>
+
+    <div class="mock" aria-label="패널 화면 예시" data-i18n-aria="mock_label">
+      <div class="mock-top"><span>ONYX RIG</span><span class="led"></span></div>
+      <div class="lcd">
+        <div class="lcd-h"><span><b>P02-1</b> BLACK PANEL SPRING</span><span>AMP1 · BLACK PANEL</span></div>
+        <div class="lcd-chain"><span class="b" style="--c:#a8e34b">WAH</span><span class="b" style="--c:#e8c547">COMP</span><span class="b" style="--c:#ff8a2e">OD1</span><span class="b off">OD2</span><span class="b sel" style="--c:#e8403a">AMP</span><span class="b" style="--c:#90a6bd">NS</span><span class="b" style="--c:#d8d8d0">EQ1</span><span class="b off">EQ2</span><span class="b" style="--c:#4d8dff">FX1</span><span class="b off">FX2</span><span class="b off">FX3</span><span class="b" style="--c:#35d07f">DLY1</span><span class="b off">DLY2</span><span class="b" style="--c:#3fc8f0">REV</span><span class="b" style="--c:#b8b8b8">FV</span></div>
+        <div class="lcd-p"><span>GAIN<b>42</b></span><span>BASS<b>55</b></span><span>MIDDLE<b>48</b></span><span>TREBLE<b>62</b></span><span>PRESENCE<b>50</b></span><span>MASTER<b>70</b></span></div>
+      </div>
+      <div class="knobs"><span class="knob" style="--r:-20deg"></span><span class="knob" style="--r:15deg"></span><span class="knob" style="--r:-5deg"></span><span class="knob" style="--r:35deg"></span><span class="knob" style="--r:0deg"></span><span class="knob" style="--r:60deg"></span></div>
+      <div class="fs"><span>BANK▼</span><span class="on">1</span><span>2</span><span>3</span><span>4</span><span class="g">CTL1</span><span>CTL2</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="eyebrow">Features</div>
+    <h2 data-i18n="feat_h2">하드웨어처럼 다루는 기타 리그</h2>
+    <p data-i18n="feat_sub" class="sub">블록을 고르고, 노브 여섯 개로 편집하고, 뱅크와 CTL 스위치로 연주합니다. 마우스로 조작하지만 손에 익는 방식은 페달보드 그대로입니다.</p>
+    <div class="grid">
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="5" height="8" rx="1.5"/><rect x="9.5" y="8" width="5" height="8" rx="1.5"/><rect x="16.5" y="8" width="5" height="8" rx="1.5"/></svg></div>
+        <h3 data-i18n="f1_h">자유로운 블록 체인</h3>
+        <p data-i18n="f1_p">WAH부터 FV까지 15개 블록을 드래그로 순서 변경. ON/OFF와 모델 변경은 클릭 노이즈 없는 크로스페이드로 처리됩니다.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4M17 12h4"/><path d="M7 12c2-5 8-5 10 0M7 12c2 5 8 5 10 0"/></svg></div>
+        <h3 data-i18n="f2_h">듀얼 앰프</h3>
+        <p data-i18n="f2_p">AMP1과 AMP2를 함께 켜면 병렬로 동작하며 팬과 A/B 밸런스로 섞습니다. CTL로 A/B 전환도 가능합니다.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h6M10 18h4"/><path d="M8 18V9a4 4 0 018 0v9"/><path d="M12 9v5"/></svg></div>
+        <h3 data-i18n="f3_h">진공관 회로 모델링</h3>
+        <p data-i18n="f3_p">3극관 캐스케이드, 해석적 TMB 톤스택, 푸시풀 파워앰프와 출력 트랜스. 비선형부는 내부 약 384 kHz로 오버샘플링합니다.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+        <h3 data-i18n="f4_h">캐비닛 + 사용자 IR</h3>
+        <p data-i18n="f4_p">스피커·인클로저·마이크 모델로 최소위상 IR을 합성해 제로 레이턴시 컨볼루션으로 처리합니다. WAV/AIFF IR도 불러올 수 있습니다.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/><path d="M6.5 13V9M17.5 13V9"/><circle cx="6.5" cy="6" r="2"/><circle cx="17.5" cy="6" r="2"/></svg></div>
+        <h3 data-i18n="f5_h">패치 뱅크 &amp; CTL</h3>
+        <p data-i18n="f5_p">프리셋 20개와 사용자 슬롯 200개(U01-1 … U50-4). CTL 1–3에 블록 토글, 탭 템포, 튜너, AMP A/B를 할당합니다.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg></div>
+        <h3 data-i18n="f6_h">스필오버 &amp; 템포 싱크</h3>
+        <p data-i18n="f6_p">딜레이·리버브를 꺼도 꼬리가 자연스럽게 남습니다. 탭 템포, 호스트 템포 동기화, MIDI 프로그램 체인지를 지원합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="chain">
+  <div class="wrap">
+    <div class="eyebrow">Signal chain</div>
+    <h2 data-i18n="chain_h2">소리가 지나가는 길</h2>
+    <p data-i18n="chain_sub" class="sub">체인 순서는 자유롭게 바꿀 수 있습니다. 아래는 기본 흐름입니다.</p>
+    <div class="flow">
+      <div class="node"><b data-i18n="n1_b">기타 입력</b><span data-i18n="n1_s">오디오 인터페이스 · DI</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b data-i18n="n2_b">프리 이펙트</b><span>WAH · COMP · OD1 · OD2</span></div>
+      <div class="arrow">→</div>
+      <div class="node hl"><b data-i18n="n3_b">앰프 + 캐비닛</b><span>AMP1 ‖ AMP2 · CAB / IR</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b data-i18n="n4_b">포스트 이펙트 → 출력</b><span>NS · EQ · FX1–3 · DLY · REV · FV</span></div>
+    </div>
+    <div class="points">
+      <div class="point"><b data-i18n="p1_b">앨리어싱 억제</b><span data-i18n="p1_s">하이게인 앰프 −55 dB 이하, 클린/크런치 −64 dB 이하(48 kHz).</span></div>
+      <div class="point"><b data-i18n="p2_b">정렬된 레벨</b><span data-i18n="p2_s">모든 앰프가 GAIN 50에서 −18 dBFS RMS로 맞춰져 있어 모델을 바꿔도 음량이 튀지 않습니다.</span></div>
+      <div class="point"><b data-i18n="p3_b">가벼운 CPU</b><span data-i18n="p3_s">듀얼 앰프 패치도 Apple M 시리즈 1코어의 약 9%.</span></div>
+      <div class="point"><b data-i18n="p4_b">검증된 동작</b><span data-i18n="p4_s">Apple <code>auval</code> 검증을 통과했습니다. 네트워크에 연결하지 않으며 개인정보를 수집하지 않습니다.</span></div>
+    </div>
+    <h3 class="models" data-i18n="models_h">내장 모델</h3>
+    <div class="mgrid"><div class="mcard"><h3><span data-i18n="m_amp">앰프</span><em>11</em></h3><div class="chips"><span class="chip">CRYSTAL CLEAN</span><span class="chip">TWEED BASS</span><span class="chip">BLACK PANEL</span><span class="chip">BRIT COMBO</span><span class="chip">PLEXI 59</span><span class="chip">BRIT 800</span><span class="chip">BOUTIQUE OD</span><span class="chip">MARK LEAD</span><span class="chip">HI-GAIN 51</span><span class="chip">RECTO MODERN</span><span class="chip">ULTRA METAL</span></div></div><div class="mcard"><h3><span data-i18n="m_cab">캐비닛</span><em>8 + IR</em></h3><div class="chips"><span class="chip">1x12 OPEN</span><span class="chip">2x12 OPEN</span><span class="chip">2x12 BLUE</span><span class="chip">4x10 TWEED</span><span class="chip">4x12 GREEN</span><span class="chip">4x12 V-30</span><span class="chip">4x12 MODERN</span><span class="chip">1x12 CLOSED</span><span class="chip">USER IR</span><span class="chip">OFF (DI)</span></div></div><div class="mcard"><h3><span data-i18n="m_od">OD/DS</span><em>12 × 2</em></h3><div class="chips"><span class="chip">BOOST</span><span class="chip">TREBLE BOOST</span><span class="chip">BLUES OD</span><span class="chip">GREEN OD</span><span class="chip">TRANSPARENT</span><span class="chip">CRUNCH</span><span class="chip">CLASSIC DIST</span><span class="chip">OP-AMP DIST</span><span class="chip">HEAVY METAL</span><span class="chip">VINTAGE FUZZ</span><span class="chip">MUFF FUZZ</span><span class="chip">OCTA FUZZ</span></div></div><div class="mcard"><h3><span data-i18n="m_fx">FX (×3 블록)</span><em>14</em></h3><div class="chips"><span class="chip">CHORUS</span><span class="chip">DIMENSION</span><span class="chip">FLANGER</span><span class="chip">PHASER</span><span class="chip">TREMOLO</span><span class="chip">VIBRATO</span><span class="chip">ROTARY</span><span class="chip">UNI-V</span><span class="chip">TOUCH WAH</span><span class="chip">OCTAVE</span><span class="chip">PITCH SHIFT</span><span class="chip">SLOW GEAR</span><span class="chip">RING MOD</span><span class="chip">SLICER</span></div></div><div class="mcard"><h3><span data-i18n="m_dly">딜레이 (×2) · 리버브</span><em>6 + 5</em></h3><div class="chips"><span class="chip">DIGITAL</span><span class="chip">ANALOG</span><span class="chip">TAPE</span><span class="chip">PING-PONG</span><span class="chip">MODULATE</span><span class="chip">REVERSE</span><span class="sep"></span><span class="chip">ROOM</span><span class="chip">HALL</span><span class="chip">PLATE</span><span class="chip">SPRING</span><span class="chip">MODULATE</span></div></div><div class="mcard"><h3><span data-i18n="m_etc">컴프 · 와우 · 기타</span><em>+</em></h3><div class="chips"><span class="chip">STUDIO VCA</span><span class="chip">OPTICAL</span><span class="chip">SUSTAINER</span><span class="chip">LIMITER</span><span class="sep"></span><span class="chip">VINTAGE WAH</span><span class="chip">MODERN WAH</span><span class="chip">BRIGHT WAH</span><span class="chip">FAT WAH</span><span class="sep"></span><span class="chip">NS</span><span class="chip">PARAMETRIC EQ ×2</span><span class="chip">FOOT VOLUME</span><span class="chip">TUNER</span></div></div></div>
+    <p class="mnote" data-i18n="models_note">모든 모델은 독자 설계 DSP이며, 이름은 사운드 성격을 나타내는 일반 명칭입니다.</p>
+  </div>
+</section>
+
+<section id="panel">
+  <div class="wrap">
+    <div class="eyebrow">Panel</div>
+    <h2 data-i18n="panel_h2">패널 사용법</h2>
+    <p data-i18n="panel_sub" class="sub">노브는 더블클릭하면 기본값, <kbd>Shift</kbd>를 누른 채 드래그하면 미세 조정입니다.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th data-i18n="th_ctl">조작부</th><th data-i18n="th_fn">기능</th></tr></thead>
+      <tbody><tr><td><span class="pl">LCD CHAIN</span></td><td data-i18n="r1">클릭 = 선택, 더블클릭 = ON/OFF, 좌우 드래그 = 순서 변경 (AMP 타일은 왼쪽 AMP1 / 오른쪽 AMP2)</td></tr><tr><td><span class="pl">KNOB 1–6</span></td><td data-i18n="r2">선택 블록의 현재 페이지 파라미터. LCD의 값 위를 드래그해도 됩니다</td></tr><tr><td><span class="pl">ON/OFF · TYPE · PAGE · MOVE</span></td><td data-i18n="r3">블록 켜기/끄기, 모델 변경, 파라미터 페이지 이동, 블록 위치 이동</td></tr><tr><td><span class="pl">PATCH</span></td><td data-i18n="r4">패치 레벨, BPM, CTL1–3 할당, AMP A/B 밸런스</td></tr><tr><td><span class="pl">MENU</span></td><td data-i18n="r5">이름 변경, 초기화, 패치 목록, 가져오기/내보내기(<code>.onyxpatch</code>), 사용자 IR 로드, 시스템 설정</td></tr><tr><td><span class="pl">WRITE</span></td><td data-i18n="r6">사용자 슬롯(U01-1 … U50-4)에 저장 — 편집 중이면 LED가 깜빡입니다</td></tr><tr><td><span class="pl">BANK ▼▲ → 1–4</span></td><td data-i18n="r7">하드웨어처럼 뱅크를 예약(깜빡임)한 뒤 번호 스위치로 확정</td></tr><tr><td><span class="pl">CTL 1–3</span></td><td data-i18n="r8">할당된 블록 토글 / TAP TEMPO / TUNER / AMP A/B</td></tr><tr><td><span class="pl">EXP PEDAL</span></td><td data-i18n="r9">드래그 = 페달, 토 영역 클릭 = 와우 ON/OFF. 와우가 켜져 있으면 와우, 아니면 볼륨 제어 (MIDI CC#11 동일)</td></tr><tr><td><span class="pl">TUNER · TAP · TEMPO SYNC</span></td><td data-i18n="r10">튜너(뮤트 선택), 탭 템포, 호스트 템포 동기화</td></tr></tbody>
+    </table></div>
+    <h3 class="patches" data-i18n="patches_h">팩토리 프리셋 20개</h3>
+    <div class="patchgrid"><span class="patch"><i>P01-1</i>CRYSTAL CHORUS</span><span class="patch"><i>P01-2</i>BLACK PANEL SPRING</span><span class="patch"><i>P01-3</i>ROTARY CLEAN</span><span class="patch"><i>P01-4</i>FUNK WAH</span><span class="patch"><i>P02-1</i>TWEED BLUES</span><span class="patch"><i>P02-2</i>BRIT CHIME</span><span class="patch"><i>P02-3</i>PLEXI CRUNCH</span><span class="patch"><i>P02-4</i>VIBE BLUES</span><span class="patch"><i>P03-1</i>BRIT 800 ROCK</span><span class="patch"><i>P03-2</i>BOUTIQUE LEAD</span><span class="patch"><i>P03-3</i>MARK SOLO</span><span class="patch"><i>P03-4</i>PITCH OCTAVE LEAD</span><span class="patch"><i>P04-1</i>HI-GAIN RHYTHM</span><span class="patch"><i>P04-2</i>MODERN METAL</span><span class="patch"><i>P04-3</i>RECTO DOOM</span><span class="patch"><i>P04-4</i>DUAL AMP STACK</span><span class="patch"><i>P05-1</i>AMBIENT SWELL</span><span class="patch"><i>P05-2</i>FUZZ ROYALE</span><span class="patch"><i>P05-3</i>OCTA FUZZ LEAD</span><span class="patch"><i>P05-4</i>SHOEGAZE WALL</span></div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow">Install</div>
+    <h2 data-i18n="inst_h2">설치하기</h2>
+    <p data-i18n="inst_sub" class="sub">Apple 공증(Notarization)을 받지 않은 개인 배포 플러그인이라, 처음 한 번은 macOS의 보안 확인을 직접 풀어 주어야 합니다.</p>
+    <div class="steps">
+      <div class="step"><div>
+        <h3 data-i18n="s1_h">내려받아 압축 풀기</h3>
+        <p data-i18n="s1_p"><a data-repo="releases/latest" href="#">Releases 페이지</a>에서 <code>OnyxRig-macOS.zip</code>을 받아 압축을 풉니다. 안에 <code>Onyx Rig.vst3</code>, <code>Onyx Rig.component</code>, <code>Onyx Rig.app</code>이 들어 있습니다.</p>
+      </div></div>
+      <div class="step"><div>
+        <h3 data-i18n="s2_h">플러그인 폴더로 복사</h3>
+        <p data-i18n="s2_p">쓰는 형식만 복사하면 됩니다. Finder에서 <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd>를 누르고 경로를 붙여 넣으면 폴더가 바로 열립니다.</p>
+        <pre><button class="copy" data-i18n="copy">복사</button><code><span class="c" data-i18n="s2_c1"># VST3</span>
+cp -R "Onyx Rig.vst3" ~/Library/Audio/Plug-Ins/VST3/
+<span class="c" data-i18n="s2_c2"># AU (Logic Pro · GarageBand)</span>
+cp -R "Onyx Rig.component" ~/Library/Audio/Plug-Ins/Components/
+<span class="c" data-i18n="s2_c3"># 단독 실행 앱</span>
+cp -R "Onyx Rig.app" /Applications/</code></pre>
+      </div></div>
+      <div class="step"><div>
+        <h3 data-i18n="s3_h">보안 확인 풀기</h3>
+        <p data-i18n="s3_p1">플러그인은 DAW 안에서 열리기 때문에 "그래도 열기" 버튼이 나오지 않을 수 있습니다. 터미널에서 아래 명령으로 격리 속성을 지워 주세요.</p>
+        <pre><button class="copy" data-i18n="copy">복사</button><code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Onyx Rig.vst3"
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Onyx Rig.component"
+xattr -dr com.apple.quarantine /Applications/"Onyx Rig.app"</code></pre>
+        <p data-i18n="s3_p2" style="margin-top:12px">단독 실행 앱만 쓴다면 처음 열 때 경고 창을 <b>완료</b>로 닫고 <span class="path">시스템 설정 › 개인정보 보호 및 보안</span>의 <b>그래도 열기</b>를 눌러도 됩니다.</p>
+      </div></div>
+      <div class="step"><div>
+        <h3 data-i18n="s4_h">DAW에서 다시 스캔</h3>
+        <p data-i18n="s4_p">Logic Pro, GarageBand, REAPER, Ableton Live 등에서 플러그인을 다시 스캔하고 기타 트랙 인서트에 <b>Onyx Audio › Onyx Rig</b>를 넣습니다. Logic에서 보이지 않으면 Logic을 다시 시작해 보세요.</p>
+      </div></div>
+    </div>
+    <div data-i18n="note" class="note"><b>단독 실행 앱은 마이크 권한을 묻습니다.</b> 오디오 인터페이스의 기타 입력을 받기 위한 것이니 <b>허용</b>을 눌러 주세요. 놓쳤다면 <span class="path">시스템 설정 › 개인정보 보호 및 보안 › 마이크</span>에서 켤 수 있습니다.</div>
+  </div>
+</section>
+
+<section id="license">
+  <div class="wrap">
+    <div class="eyebrow">License</div>
+    <h2 data-i18n="lic_h2">무료이고, 소스도 열려 있습니다.</h2>
+    <p data-i18n="lic_sub" class="sub">Onyx Rig는 GNU AGPL v3(또는 그 이후 버전)으로 배포되는 자유 소프트웨어입니다. JUCE 프레임워크를 AGPLv3로 사용합니다.</p>
+    <div class="lic">
+      <div class="lic-card ok"><h3 data-i18n="lic_ok_h">할 수 있는 것</h3><div data-i18n="lic_ok_p"><ul><li>개인·업무·상업 음악 제작 등 어떤 목적으로든 무료 사용</li><li>소스 코드를 받아 연구·수정</li><li>원본이나 수정본을 재배포</li><li>Onyx Rig로 만든 녹음·음악은 온전히 여러분의 것</li></ul></div></div>
+      <div class="lic-card no"><h3 data-i18n="lic_no_h">재배포할 때의 조건</h3><div data-i18n="lic_no_p"><ul><li>수정본도 같은 AGPL로 배포하고 소스 코드를 함께 제공</li><li>저작권·라이선스 고지를 그대로 유지</li><li>수정본을 네트워크 서비스로 제공해도 이용자에게 소스 제공</li></ul></div></div>
+      <div class="lic-card"><h3 data-i18n="lic_war_h">알아 두세요</h3><p data-i18n="lic_war_p">소프트웨어는 "있는 그대로" 제공되며 어떠한 보증도 하지 않습니다. BOSS, GT-1000은 Roland Corporation의 상표이며, Onyx Rig는 Roland/BOSS와 무관합니다. 서드파티 고지는 각 번들의 <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>에 있습니다.</p></div>
+    </div>
+    <p class="lic-more"><a id="lic-link" href="#" data-i18n="lic_link">라이선스 전문 읽기 →</a><a id="src-link" href="https://github.com/jayusop/OnyxRig-Dev" data-i18n="lic_src">소스 코드 →</a></p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2 data-i18n="faq_h2">자주 묻는 질문</h2>
+    <details><summary data-i18n="q1">GT-1000 패치 파일(.tsl)을 불러올 수 있나요?</summary><p data-i18n="a1">아니요. "호환"은 블록 구성과 조작 방식 기준이며, BOSS Tone Studio의 패치 파일은 읽지 않습니다. Onyx Rig 패치는 MENU에서 <code>.onyxpatch</code>로 가져오기/내보내기 할 수 있습니다.</p></details>
+    <details><summary data-i18n="q2">Logic에서 MIDI 프로그램 체인지가 안 돼요.</summary><p data-i18n="a2">AU는 일반 이펙트(<code>aufx</code>)로 등록되어 Logic에서는 MIDI(PC/CC)가 전달되지 않습니다. VST3를 지원하는 DAW나 단독 실행 앱에서는 동작합니다.</p></details>
+    <details><summary data-i18n="q3">실제로 마이킹한 캐비닛 소리를 쓰고 싶어요.</summary><p data-i18n="a3">내장 캐비닛은 합성 IR입니다. MENU › Load User IR에서 WAV/AIFF 형식의 IR 파일을 불러오세요.</p></details>
+    <details><summary data-i18n="q4">루퍼나 SEND/RETURN이 있나요?</summary><p data-i18n="a4">현재 버전에는 루퍼, 하모니스트, 외부 SEND/RETURN이 없습니다.</p></details>
+    <details><summary data-i18n="q5">내가 만든 패치는 어디에 저장되나요?</summary><p data-i18n="a5"><code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>에 저장되며, 모든 DAW와 인스턴스가 같은 사용자 패치를 공유합니다. 백업할 때는 이 파일을 복사해 두세요.</p></details>
+    <details><summary data-i18n="q6">업데이트 후 플러그인이 다시 막혀요.</summary><p data-i18n="a6">새로 내려받은 파일에는 다시 격리 속성이 붙습니다. 새 번들을 복사한 뒤 설치 3단계의 <code>xattr</code> 명령을 한 번 더 실행하세요.</p></details>
+    <details><summary data-i18n="q7">버그는 어디로 알리나요?</summary><p data-i18n="a7"><a data-repo="issues" href="#">GitHub Issues</a>에 macOS 버전, DAW와 플러그인 형식, 재현 방법을 남겨 주세요. 메일은 <a href="mailto:jayusop@gmail.com">jayusop@gmail.com</a>.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 jayusop · Onyx Rig</span>
+    <span data-i18n="foot_juce">Built with <a href="https://juce.com">JUCE</a> (AGPLv3)</span>
+    <span><a data-repo="" href="#">GitHub</a> · <a data-repo="releases" href="#">Releases</a> · <a data-repo="issues" href="#">Issues</a> · <a class="lic-foot" href="#" data-i18n="nav_license">라이선스</a></span>
+  </div>
+</footer>
+
+<script>
+  /* ▼ GitHub repository — change this one line to update every link on the page */
+  const REPO = "jayusop/OnyxRig";
+
+  /* Translations: ko (default) · en (US) · en-GB (UK) · zh (Simplified Chinese) · zh-Hant (Traditional Chinese) · ja · fr */
+  const I18N = {
+ "meta_title": {
+  "ko": "Onyx Rig for macOS — 기타 멀티 이펙트 플러그인",
+  "en": "Onyx Rig for macOS — Guitar Multi-Effects Plug-in",
+  "en-GB": "Onyx Rig for macOS — Guitar Multi-Effects Plug-in",
+  "zh": "Onyx Rig for macOS — 吉他综合效果器插件",
+  "zh-Hant": "Onyx Rig for macOS — 吉他綜合效果器外掛",
+  "ja": "Onyx Rig for macOS — ギター・マルチエフェクト・プラグイン",
+  "fr": "Onyx Rig pour macOS — Multi-effets guitare en plug-in"
+ },
+ "meta_desc": {
+  "ko": "하드웨어 멀티 이펙터의 블록 체인·6노브 에디트·패치 뱅크·CTL·익스프레션 페달을 옮긴 macOS 기타 플러그인. 앰프 11종, 캐비닛 8종 + 사용자 IR, OD/DS 12종, FX 14종. VST3 · AU · Standalone.",
+  "en": "A macOS guitar plug-in that brings the block chain, 6-knob editing, patch banks, CTL switches and expression pedal of a hardware multi-effects unit to your DAW. 11 amps, 8 cabinets + user IRs, 12 drives, 14 FX. VST3 · AU · Standalone.",
+  "en-GB": "A macOS guitar plug-in that brings the block chain, 6-knob editing, patch banks, CTL switches and expression pedal of a hardware multi-effects unit to your DAW. 11 amps, 8 cabinets + user IRs, 12 drives, 14 FX. VST3 · AU · Standalone.",
+  "zh": "将硬件综合效果器的模块链、6 旋钮编辑、音色库、CTL 开关和表情踏板搬进 DAW 的 macOS 吉他插件。11 种音箱、8 种箱体 + 用户 IR、12 种过载/失真、14 种效果。VST3 · AU · Standalone。",
+  "zh-Hant": "將硬體綜合效果器的模組鏈、6 旋鈕編輯、音色庫、CTL 開關和表情踏板搬進 DAW 的 macOS 吉他外掛。11 種音箱、8 種箱體 + 使用者 IR、12 種過載/失真、14 種效果。VST3 · AU · Standalone。",
+  "ja": "ハードウェア・マルチエフェクターのブロックチェーン、6ノブ編集、パッチバンク、CTLスイッチ、エクスプレッションペダルを DAW に持ち込む macOS ギタープラグイン。アンプ11種、キャビネット8種+ユーザーIR、OD/DS 12種、FX 14種。VST3 · AU · Standalone。",
+  "fr": "Un plug-in guitare pour macOS qui apporte dans votre STAN la chaîne de blocs, l'édition à 6 potards, les banques de patchs, les commutateurs CTL et la pédale d'expression d'un multi-effets matériel. 11 amplis, 8 baffles + IR utilisateur, 12 saturations, 14 effets. VST3 · AU · Standalone."
+ },
+ "nav_features": {
+  "ko": "기능",
+  "en": "Features",
+  "en-GB": "Features",
+  "zh": "功能",
+  "zh-Hant": "功能",
+  "ja": "機能",
+  "fr": "Fonctions"
+ },
+ "nav_chain": {
+  "ko": "신호 체인",
+  "en": "Signal chain",
+  "en-GB": "Signal chain",
+  "zh": "信号链",
+  "zh-Hant": "訊號鏈",
+  "ja": "シグナルチェーン",
+  "fr": "Chaîne"
+ },
+ "nav_panel": {
+  "ko": "패널",
+  "en": "Panel",
+  "en-GB": "Panel",
+  "zh": "面板",
+  "zh-Hant": "面板",
+  "ja": "パネル",
+  "fr": "Panneau"
+ },
+ "nav_install": {
+  "ko": "설치",
+  "en": "Install",
+  "en-GB": "Install",
+  "zh": "安装",
+  "zh-Hant": "安裝",
+  "ja": "インストール",
+  "fr": "Installation"
+ },
+ "nav_license": {
+  "ko": "라이선스",
+  "en": "License",
+  "en-GB": "Licence",
+  "zh": "许可证",
+  "zh-Hant": "許可證",
+  "ja": "ライセンス",
+  "fr": "Licence"
+ },
+ "lang_label": {
+  "ko": "언어",
+  "en": "Language",
+  "en-GB": "Language",
+  "zh": "语言",
+  "zh-Hant": "語言",
+  "ja": "言語",
+  "fr": "Langue"
+ },
+ "icon_alt": {
+  "ko": "Onyx Rig 아이콘",
+  "en": "Onyx Rig icon",
+  "en-GB": "Onyx Rig icon",
+  "zh": "Onyx Rig 图标",
+  "zh-Hant": "Onyx Rig 圖示",
+  "ja": "Onyx Rig アイコン",
+  "fr": "Icône d'Onyx Rig"
+ },
+ "hero_h1": {
+  "ko": "페달보드 한 대를,<br><span class=\"g\">DAW 안으로.</span>",
+  "en": "A whole pedalboard rig,<br><span class=\"g\">right inside your DAW.</span>",
+  "en-GB": "A whole pedalboard rig,<br><span class=\"g\">right inside your DAW.</span>",
+  "zh": "整套效果器踏板，<br><span class=\"g\">装进你的 DAW。</span>",
+  "zh-Hant": "整套效果器踏板，<br><span class=\"g\">裝進你的 DAW。</span>",
+  "ja": "ペダルボード一式を、<br><span class=\"g\">DAW の中へ。</span>",
+  "fr": "Tout un pedalboard,<br><span class=\"g\">dans votre STAN.</span>"
+ },
+ "hero_lead": {
+  "ko": "하드웨어 멀티 이펙터의 조작 체계 — 블록 체인, 6노브 에디트, 패치 뱅크, CTL 스위치, 익스프레션 페달, 튜너 — 를 블랙 패널로 옮긴 macOS 기타 플러그인입니다. 앰프·캐비닛·이펙트 모델은 모두 독자 DSP로 설계했습니다.",
+  "en": "A macOS guitar plug-in that puts the workflow of a hardware multi-effects unit — block chain, 6-knob editing, patch banks, CTL switches, expression pedal and tuner — on a black panel. Every amp, cabinet and effect model is an original DSP design.",
+  "en-GB": "A macOS guitar plug-in that puts the workflow of a hardware multi-effects unit — block chain, 6-knob editing, patch banks, CTL switches, expression pedal and tuner — on a black panel. Every amp, cabinet and effect model is an original DSP design.",
+  "zh": "一款 macOS 吉他插件，把硬件综合效果器的操作方式——模块链、6 旋钮编辑、音色库、CTL 开关、表情踏板和调音器——搬到黑色面板上。所有音箱、箱体和效果模型均为原创 DSP 设计。",
+  "zh-Hant": "一款 macOS 吉他外掛，把硬體綜合效果器的操作方式——模組鏈、6 旋鈕編輯、音色庫、CTL 開關、表情踏板和調音器——搬到黑色面板上。所有音箱、箱體和效果模型均為原創 DSP 設計。",
+  "ja": "ハードウェア・マルチエフェクターの操作体系 — ブロックチェーン、6ノブ編集、パッチバンク、CTLスイッチ、エクスプレッションペダル、チューナー — をブラックパネルに移した macOS ギタープラグインです。アンプ・キャビネット・エフェクトのモデルはすべて独自設計の DSP です。",
+  "fr": "Un plug-in guitare pour macOS qui reprend la logique d'un multi-effets matériel — chaîne de blocs, édition à 6 potards, banques de patchs, commutateurs CTL, pédale d'expression et accordeur — sur un panneau noir. Tous les modèles d'amplis, de baffles et d'effets sont des conceptions DSP originales."
+ },
+ "btn_download": {
+  "ko": "최신 버전 다운로드",
+  "en": "Download Latest",
+  "en-GB": "Download Latest",
+  "zh": "下载最新版本",
+  "zh-Hant": "下載最新版本",
+  "ja": "最新版をダウンロード",
+  "fr": "Télécharger la dernière version"
+ },
+ "btn_releases": {
+  "ko": "모든 버전 · 변경 내역",
+  "en": "All versions · Changelog",
+  "en-GB": "All versions · Changelog",
+  "zh": "所有版本 · 更新日志",
+  "zh-Hant": "所有版本 · 更新日誌",
+  "ja": "すべてのバージョン · 変更履歴",
+  "fr": "Toutes les versions · Notes de version"
+ },
+ "req": {
+  "ko": "<b>macOS 12 Monterey</b> 이상 · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · 무료 (AGPL-3.0)",
+  "en": "<b>macOS 12 Monterey</b> or later · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · Free (AGPL-3.0)",
+  "en-GB": "<b>macOS 12 Monterey</b> or later · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · Free (AGPL-3.0)",
+  "zh": "<b>macOS 12 Monterey</b> 或更高版本 · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · 免费（AGPL-3.0）",
+  "zh-Hant": "<b>macOS 12 Monterey</b> 或更高版本 · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · 免費（AGPL-3.0）",
+  "ja": "<b>macOS 12 Monterey</b> 以降 · Apple シリコン / Intel · <b>VST3 · AU · Standalone</b> · 無料（AGPL-3.0）",
+  "fr": "<b>macOS 12 Monterey</b> ou ultérieur · Apple Silicon / Intel · <b>VST3 · AU · Standalone</b> · Gratuit (AGPL-3.0)"
+ },
+ "mock_label": {
+  "ko": "패널 화면 예시",
+  "en": "Panel preview",
+  "en-GB": "Panel preview",
+  "zh": "面板示意",
+  "zh-Hant": "面板示意",
+  "ja": "パネル画面の例",
+  "fr": "Aperçu du panneau"
+ },
+ "feat_h2": {
+  "ko": "하드웨어처럼 다루는 기타 리그",
+  "en": "A guitar rig you play like hardware",
+  "en-GB": "A guitar rig you play like hardware",
+  "zh": "像硬件一样操作的吉他音色系统",
+  "zh-Hant": "像硬體一樣操作的吉他音色系統",
+  "ja": "ハードウェアのように扱えるギターリグ",
+  "fr": "Un rig guitare qui se joue comme du matériel"
+ },
+ "feat_sub": {
+  "ko": "블록을 고르고, 노브 여섯 개로 편집하고, 뱅크와 CTL 스위치로 연주합니다. 마우스로 조작하지만 손에 익는 방식은 페달보드 그대로입니다.",
+  "en": "Pick a block, edit it with six knobs, and perform with banks and CTL switches. You use a mouse, but the workflow is pure pedalboard.",
+  "en-GB": "Pick a block, edit it with six knobs, and perform with banks and CTL switches. You use a mouse, but the workflow is pure pedalboard.",
+  "zh": "选择模块，用六个旋钮编辑，用音色库和 CTL 开关演奏。虽然用鼠标操作，手感却和踏板系统一样。",
+  "zh-Hant": "選擇模組，用六個旋鈕編輯，用音色庫和 CTL 開關演奏。雖然用滑鼠操作，手感卻和踏板系統一樣。",
+  "ja": "ブロックを選び、6つのノブで編集し、バンクと CTL スイッチで演奏します。操作はマウスでも、手順はペダルボードそのものです。",
+  "fr": "Choisissez un bloc, réglez-le avec six potards et jouez avec les banques et les commutateurs CTL. Vous utilisez une souris, mais la logique est celle d'un pedalboard."
+ },
+ "f1_h": {
+  "ko": "자유로운 블록 체인",
+  "en": "Free block chain",
+  "en-GB": "Free block chain",
+  "zh": "自由模块链",
+  "zh-Hant": "自由模組鏈",
+  "ja": "自由なブロックチェーン",
+  "fr": "Chaîne de blocs libre"
+ },
+ "f1_p": {
+  "ko": "WAH부터 FV까지 15개 블록을 드래그로 순서 변경. ON/OFF와 모델 변경은 클릭 노이즈 없는 크로스페이드로 처리됩니다.",
+  "en": "Reorder 15 blocks, from WAH to FV, by dragging. Switching blocks and models uses click-free crossfades.",
+  "en-GB": "Reorder 15 blocks, from WAH to FV, by dragging. Switching blocks and models uses click-free crossfades.",
+  "zh": "从 WAH 到 FV 共 15 个模块，拖动即可调整顺序。开关模块和切换模型均采用无爆音的交叉淡化。",
+  "zh-Hant": "從 WAH 到 FV 共 15 個模組，拖動即可調整順序。開關模組和切換模型均採用無爆音的交叉淡化。",
+  "ja": "WAH から FV まで15ブロックをドラッグで並べ替え。ON/OFF とモデル変更はクリックノイズのないクロスフェードで処理します。",
+  "fr": "Réorganisez 15 blocs, de WAH à FV, par glisser-déposer. L'activation et le changement de modèle se font par fondu enchaîné, sans clic."
+ },
+ "f2_h": {
+  "ko": "듀얼 앰프",
+  "en": "Dual amps",
+  "en-GB": "Dual amps",
+  "zh": "双音箱",
+  "zh-Hant": "雙音箱",
+  "ja": "デュアルアンプ",
+  "fr": "Double ampli"
+ },
+ "f2_p": {
+  "ko": "AMP1과 AMP2를 함께 켜면 병렬로 동작하며 팬과 A/B 밸런스로 섞습니다. CTL로 A/B 전환도 가능합니다.",
+  "en": "Turn on AMP1 and AMP2 together to run them in parallel, blended with pan and A/B balance. A CTL switch can flip between A and B.",
+  "en-GB": "Turn on AMP1 and AMP2 together to run them in parallel, blended with pan and A/B balance. A CTL switch can flip between A and B.",
+  "zh": "同时打开 AMP1 和 AMP2 即并联工作，用声像和 A/B 平衡混合。也可以用 CTL 开关切换 A/B。",
+  "zh-Hant": "同時開啟 AMP1 和 AMP2 即並聯工作，用聲像和 A/B 平衡混合。也可以用 CTL 開關切換 A/B。",
+  "ja": "AMP1 と AMP2 を同時に ON にすると並列で動作し、パンと A/B バランスで混ぜられます。CTL で A/B の切り替えも可能です。",
+  "fr": "Activez AMP1 et AMP2 ensemble pour les faire tourner en parallèle, mélangés par panoramique et balance A/B. Un commutateur CTL peut basculer entre A et B."
+ },
+ "f3_h": {
+  "ko": "진공관 회로 모델링",
+  "en": "Tube circuit modeling",
+  "en-GB": "Tube circuit modelling",
+  "zh": "电子管电路建模",
+  "zh-Hant": "電子管電路建模",
+  "ja": "真空管回路のモデリング",
+  "fr": "Modélisation de circuits à lampes"
+ },
+ "f3_p": {
+  "ko": "3극관 캐스케이드, 해석적 TMB 톤스택, 푸시풀 파워앰프와 출력 트랜스. 비선형부는 내부 약 384 kHz로 오버샘플링합니다.",
+  "en": "Cascaded triode stages, an analytic TMB tone stack, a push-pull power amp and output transformer. Non-linear stages run oversampled at about 384 kHz internally.",
+  "en-GB": "Cascaded triode stages, an analytic TMB tone stack, a push-pull power amp and output transformer. Non-linear stages run oversampled at about 384 kHz internally.",
+  "zh": "三极管级联、解析式 TMB 音色堆栈、推挽功放与输出变压器。非线性部分在内部以约 384 kHz 过采样运行。",
+  "zh-Hant": "三極體級聯、解析式 TMB 音色堆疊、推輓功放與輸出變壓器。非線性部分在內部以約 384 kHz 過取樣執行。",
+  "ja": "三極管カスケード、解析的 TMB トーンスタック、プッシュプル・パワーアンプと出力トランス。非線形部は内部で約 384 kHz にオーバーサンプリングします。",
+  "fr": "Étages triodes en cascade, tone stack TMB analytique, ampli de puissance push-pull et transformateur de sortie. Les étages non linéaires sont suréchantillonnés à environ 384 kHz."
+ },
+ "f4_h": {
+  "ko": "캐비닛 + 사용자 IR",
+  "en": "Cabinets + user IRs",
+  "en-GB": "Cabinets + user IRs",
+  "zh": "箱体 + 用户 IR",
+  "zh-Hant": "箱體 + 使用者 IR",
+  "ja": "キャビネット+ユーザー IR",
+  "fr": "Baffles + IR utilisateur"
+ },
+ "f4_p": {
+  "ko": "스피커·인클로저·마이크 모델로 최소위상 IR을 합성해 제로 레이턴시 컨볼루션으로 처리합니다. WAV/AIFF IR도 불러올 수 있습니다.",
+  "en": "Minimum-phase IRs are synthesized from speaker, enclosure and mic models and run through zero-latency convolution. Load your own WAV/AIFF IRs too.",
+  "en-GB": "Minimum-phase IRs are synthesised from speaker, enclosure and mic models and run through zero-latency convolution. Load your own WAV/AIFF IRs too.",
+  "zh": "根据扬声器、箱体和话筒模型合成最小相位 IR，并以零延迟卷积处理。也可载入 WAV/AIFF 格式的 IR。",
+  "zh-Hant": "根據揚聲器、箱體和話筒模型合成最小相位 IR，並以零延遲卷積處理。也可載入 WAV/AIFF 格式的 IR。",
+  "ja": "スピーカー・エンクロージャー・マイクのモデルから最小位相 IR を合成し、ゼロレイテンシーの畳み込みで処理します。WAV/AIFF の IR も読み込めます。",
+  "fr": "Des IR à phase minimale sont synthétisées à partir de modèles de haut-parleur, de caisson et de micro, puis traitées par convolution sans latence. Chargez aussi vos IR WAV/AIFF."
+ },
+ "f5_h": {
+  "ko": "패치 뱅크 &amp; CTL",
+  "en": "Patch banks &amp; CTL",
+  "en-GB": "Patch banks &amp; CTL",
+  "zh": "音色库 &amp; CTL",
+  "zh-Hant": "音色庫 &amp; CTL",
+  "ja": "パッチバンク &amp; CTL",
+  "fr": "Banques de patchs &amp; CTL"
+ },
+ "f5_p": {
+  "ko": "프리셋 20개와 사용자 슬롯 200개(U01-1 … U50-4). CTL 1–3에 블록 토글, 탭 템포, 튜너, AMP A/B를 할당합니다.",
+  "en": "20 factory presets and 200 user slots (U01-1 … U50-4). Assign block toggles, tap tempo, tuner or AMP A/B to CTL 1–3.",
+  "en-GB": "20 factory presets and 200 user slots (U01-1 … U50-4). Assign block toggles, tap tempo, tuner or AMP A/B to CTL 1–3.",
+  "zh": "20 个出厂音色和 200 个用户位置（U01-1 … U50-4）。CTL 1–3 可分配模块开关、Tap Tempo、调音器或 AMP A/B。",
+  "zh-Hant": "20 個出廠音色和 200 個使用者位置（U01-1 … U50-4）。CTL 1–3 可分配模組開關、Tap Tempo、調音器或 AMP A/B。",
+  "ja": "プリセット20個とユーザースロット200個（U01-1 … U50-4）。CTL 1–3 にブロックのトグル、タップテンポ、チューナー、AMP A/B を割り当てられます。",
+  "fr": "20 presets d'usine et 200 emplacements utilisateur (U01-1 … U50-4). Assignez à CTL 1–3 l'activation d'un bloc, le tap tempo, l'accordeur ou AMP A/B."
+ },
+ "f6_h": {
+  "ko": "스필오버 &amp; 템포 싱크",
+  "en": "Spillover &amp; tempo sync",
+  "en-GB": "Spillover &amp; tempo sync",
+  "zh": "余音保留 &amp; 速度同步",
+  "zh-Hant": "餘音保留 &amp; 速度同步",
+  "ja": "スピルオーバー &amp; テンポ同期",
+  "fr": "Spillover &amp; synchro tempo"
+ },
+ "f6_p": {
+  "ko": "딜레이·리버브를 꺼도 꼬리가 자연스럽게 남습니다. 탭 템포, 호스트 템포 동기화, MIDI 프로그램 체인지를 지원합니다.",
+  "en": "Delay and reverb tails ring out naturally when switched off. Supports tap tempo, host tempo sync and MIDI program change.",
+  "en-GB": "Delay and reverb tails ring out naturally when switched off. Supports tap tempo, host tempo sync and MIDI program change.",
+  "zh": "关闭延迟和混响时尾音会自然衰减。支持 Tap Tempo、宿主速度同步和 MIDI 程序变更。",
+  "zh-Hant": "關閉延遲和混響時尾音會自然衰減。支援 Tap Tempo、宿主速度同步和 MIDI 程式變更。",
+  "ja": "ディレイ・リバーブを OFF にしても残響が自然に残ります。タップテンポ、ホストテンポ同期、MIDI プログラムチェンジに対応します。",
+  "fr": "Les queues de delay et de réverbération s'éteignent naturellement à la coupure. Tap tempo, synchro sur le tempo de l'hôte et Program Change MIDI."
+ },
+ "chain_h2": {
+  "ko": "소리가 지나가는 길",
+  "en": "Where your sound goes",
+  "en-GB": "Where your sound goes",
+  "zh": "声音经过的路径",
+  "zh-Hant": "聲音經過的路徑",
+  "ja": "音の通り道",
+  "fr": "Le chemin du son"
+ },
+ "chain_sub": {
+  "ko": "체인 순서는 자유롭게 바꿀 수 있습니다. 아래는 기본 흐름입니다.",
+  "en": "The chain order is fully rearrangeable. This is the default flow.",
+  "en-GB": "The chain order is fully rearrangeable. This is the default flow.",
+  "zh": "链路顺序可以自由调整。以下是默认流程。",
+  "zh-Hant": "鏈路順序可以自由調整。以下是預設流程。",
+  "ja": "チェーンの順番は自由に変えられます。以下は基本の流れです。",
+  "fr": "L'ordre de la chaîne est entièrement modifiable. Voici le flux par défaut."
+ },
+ "n1_b": {
+  "ko": "기타 입력",
+  "en": "Guitar in",
+  "en-GB": "Guitar in",
+  "zh": "吉他输入",
+  "zh-Hant": "吉他輸入",
+  "ja": "ギター入力",
+  "fr": "Entrée guitare"
+ },
+ "n1_s": {
+  "ko": "오디오 인터페이스 · DI",
+  "en": "Audio interface · DI",
+  "en-GB": "Audio interface · DI",
+  "zh": "声卡 · DI",
+  "zh-Hant": "音效卡 · DI",
+  "ja": "オーディオインターフェース · DI",
+  "fr": "Interface audio · DI"
+ },
+ "n2_b": {
+  "ko": "프리 이펙트",
+  "en": "Pre effects",
+  "en-GB": "Pre effects",
+  "zh": "前级效果",
+  "zh-Hant": "前級效果",
+  "ja": "プリエフェクト",
+  "fr": "Effets d'entrée"
+ },
+ "n3_b": {
+  "ko": "앰프 + 캐비닛",
+  "en": "Amp + cabinet",
+  "en-GB": "Amp + cabinet",
+  "zh": "音箱 + 箱体",
+  "zh-Hant": "音箱 + 箱體",
+  "ja": "アンプ+キャビネット",
+  "fr": "Ampli + baffle"
+ },
+ "n4_b": {
+  "ko": "포스트 이펙트 → 출력",
+  "en": "Post effects → out",
+  "en-GB": "Post effects → out",
+  "zh": "后级效果 → 输出",
+  "zh-Hant": "後級效果 → 輸出",
+  "ja": "ポストエフェクト → 出力",
+  "fr": "Effets de sortie → sortie"
+ },
+ "p1_b": {
+  "ko": "앨리어싱 억제",
+  "en": "Low aliasing",
+  "en-GB": "Low aliasing",
+  "zh": "低混叠",
+  "zh-Hant": "低混疊",
+  "ja": "エイリアシング抑制",
+  "fr": "Repliement maîtrisé"
+ },
+ "p1_s": {
+  "ko": "하이게인 앰프 −55 dB 이하, 클린/크런치 −64 dB 이하(48 kHz).",
+  "en": "Below −55 dB on high-gain amps and −64 dB on clean/crunch (48 kHz).",
+  "en-GB": "Below −55 dB on high-gain amps and −64 dB on clean/crunch (48 kHz).",
+  "zh": "高增益音箱低于 −55 dB，清音/轻失真低于 −64 dB（48 kHz）。",
+  "zh-Hant": "高增益音箱低於 −55 dB，清音/輕失真低於 −64 dB（48 kHz）。",
+  "ja": "ハイゲインアンプで −55 dB 以下、クリーン/クランチで −64 dB 以下（48 kHz）。",
+  "fr": "Sous −55 dB sur les amplis high-gain et −64 dB en clair/crunch (48 kHz)."
+ },
+ "p2_b": {
+  "ko": "정렬된 레벨",
+  "en": "Matched levels",
+  "en-GB": "Matched levels",
+  "zh": "电平对齐",
+  "zh-Hant": "電平對齊",
+  "ja": "揃ったレベル",
+  "fr": "Niveaux alignés"
+ },
+ "p2_s": {
+  "ko": "모든 앰프가 GAIN 50에서 −18 dBFS RMS로 맞춰져 있어 모델을 바꿔도 음량이 튀지 않습니다.",
+  "en": "Every amp sits at −18 dBFS RMS at GAIN 50, so switching models won't jump in volume.",
+  "en-GB": "Every amp sits at −18 dBFS RMS at GAIN 50, so switching models won't jump in volume.",
+  "zh": "所有音箱在 GAIN 50 时都对齐到 −18 dBFS RMS，切换模型时音量不会突变。",
+  "zh-Hant": "所有音箱在 GAIN 50 時都對齊到 −18 dBFS RMS，切換模型時音量不會突變。",
+  "ja": "すべてのアンプが GAIN 50 で −18 dBFS RMS に揃えてあり、モデルを替えても音量が跳ねません。",
+  "fr": "Tous les amplis sont calés à −18 dBFS RMS à GAIN 50 : changer de modèle ne fait pas sauter le volume."
+ },
+ "p3_b": {
+  "ko": "가벼운 CPU",
+  "en": "Light on CPU",
+  "en-GB": "Light on CPU",
+  "zh": "CPU 占用低",
+  "zh-Hant": "CPU 佔用低",
+  "ja": "軽い CPU 負荷",
+  "fr": "Léger pour le CPU"
+ },
+ "p3_s": {
+  "ko": "듀얼 앰프 패치도 Apple M 시리즈 1코어의 약 9%.",
+  "en": "Even a dual-amp patch uses about 9% of one Apple M-series core.",
+  "en-GB": "Even a dual-amp patch uses about 9% of one Apple M-series core.",
+  "zh": "即使是双音箱音色，也只占 Apple M 系列单核约 9%。",
+  "zh-Hant": "即使是雙音箱音色，也只佔 Apple M 系列單核約 9%。",
+  "ja": "デュアルアンプのパッチでも Apple M シリーズ1コアの約9%。",
+  "fr": "Même un patch double ampli n'utilise qu'environ 9 % d'un cœur Apple série M."
+ },
+ "p4_b": {
+  "ko": "검증된 동작",
+  "en": "Validated",
+  "en-GB": "Validated",
+  "zh": "通过验证",
+  "zh-Hant": "透過驗證",
+  "ja": "検証済み",
+  "fr": "Validé"
+ },
+ "p4_s": {
+  "ko": "Apple <code>auval</code> 검증을 통과했습니다. 네트워크에 연결하지 않으며 개인정보를 수집하지 않습니다.",
+  "en": "Passes Apple's <code>auval</code> validation. It never connects to the network and collects no personal data.",
+  "en-GB": "Passes Apple's <code>auval</code> validation. It never connects to the network and collects no personal data.",
+  "zh": "通过 Apple <code>auval</code> 验证。不连接网络，不收集任何个人信息。",
+  "zh-Hant": "透過 Apple <code>auval</code> 驗證。不連線網路，不收集任何個人資訊。",
+  "ja": "Apple の <code>auval</code> 検証に合格。ネットワークには接続せず、個人情報も収集しません。",
+  "fr": "Passe la validation <code>auval</code> d'Apple. Aucune connexion réseau, aucune donnée personnelle collectée."
+ },
+ "models_h": {
+  "ko": "내장 모델",
+  "en": "Built-in models",
+  "en-GB": "Built-in models",
+  "zh": "内置模型",
+  "zh-Hant": "內建模型",
+  "ja": "内蔵モデル",
+  "fr": "Modèles intégrés"
+ },
+ "m_amp": {
+  "ko": "앰프",
+  "en": "Amps",
+  "en-GB": "Amps",
+  "zh": "音箱",
+  "zh-Hant": "音箱",
+  "ja": "アンプ",
+  "fr": "Amplis"
+ },
+ "m_cab": {
+  "ko": "캐비닛",
+  "en": "Cabinets",
+  "en-GB": "Cabinets",
+  "zh": "箱体",
+  "zh-Hant": "箱體",
+  "ja": "キャビネット",
+  "fr": "Baffles"
+ },
+ "m_od": {
+  "ko": "OD/DS",
+  "en": "OD/DS",
+  "en-GB": "OD/DS",
+  "zh": "过载/失真",
+  "zh-Hant": "過載/失真",
+  "ja": "OD/DS",
+  "fr": "OD/DS"
+ },
+ "m_fx": {
+  "ko": "FX (×3 블록)",
+  "en": "FX (×3 blocks)",
+  "en-GB": "FX (×3 blocks)",
+  "zh": "效果（×3 模块）",
+  "zh-Hant": "效果（×3 模組）",
+  "ja": "FX（×3 ブロック）",
+  "fr": "FX (×3 blocs)"
+ },
+ "m_dly": {
+  "ko": "딜레이 (×2) · 리버브",
+  "en": "Delay (×2) · Reverb",
+  "en-GB": "Delay (×2) · Reverb",
+  "zh": "延迟（×2）· 混响",
+  "zh-Hant": "延遲（×2）· 混響",
+  "ja": "ディレイ（×2）· リバーブ",
+  "fr": "Delay (×2) · Réverb"
+ },
+ "m_etc": {
+  "ko": "컴프 · 와우 · 기타",
+  "en": "Comp · Wah · more",
+  "en-GB": "Comp · Wah · more",
+  "zh": "压缩 · 哇音 · 其他",
+  "zh-Hant": "壓縮 · 哇音 · 其他",
+  "ja": "コンプ · ワウ · その他",
+  "fr": "Compresseur · Wah · autres"
+ },
+ "models_note": {
+  "ko": "모든 모델은 독자 설계 DSP이며, 이름은 사운드 성격을 나타내는 일반 명칭입니다.",
+  "en": "All models are original DSP designs; their names are generic descriptions of the sound.",
+  "en-GB": "All models are original DSP designs; their names are generic descriptions of the sound.",
+  "zh": "所有模型均为原创 DSP 设计，名称仅为描述音色特点的通用称呼。",
+  "zh-Hant": "所有模型均為原創 DSP 設計，名稱僅為描述音色特點的通用稱呼。",
+  "ja": "すべてのモデルは独自設計の DSP で、名前はサウンドの性格を表す一般的な呼称です。",
+  "fr": "Tous les modèles sont des conceptions DSP originales ; leurs noms décrivent simplement le son."
+ },
+ "panel_h2": {
+  "ko": "패널 사용법",
+  "en": "Using the panel",
+  "en-GB": "Using the panel",
+  "zh": "面板使用方法",
+  "zh-Hant": "面板使用方法",
+  "ja": "パネルの使い方",
+  "fr": "Utiliser le panneau"
+ },
+ "panel_sub": {
+  "ko": "노브는 더블클릭하면 기본값, <kbd>Shift</kbd>를 누른 채 드래그하면 미세 조정입니다.",
+  "en": "Double-click a knob to reset it; hold <kbd>Shift</kbd> while dragging for fine adjustment.",
+  "en-GB": "Double-click a knob to reset it; hold <kbd>Shift</kbd> while dragging for fine adjustment.",
+  "zh": "双击旋钮恢复默认值，按住 <kbd>Shift</kbd> 拖动可微调。",
+  "zh-Hant": "雙擊旋鈕恢復預設值，按住 <kbd>Shift</kbd> 拖動可微調。",
+  "ja": "ノブはダブルクリックで初期値、<kbd>Shift</kbd> を押しながらドラッグで微調整です。",
+  "fr": "Double-cliquez sur un potard pour le réinitialiser ; maintenez <kbd>Maj</kbd> en glissant pour un réglage fin."
+ },
+ "th_ctl": {
+  "ko": "조작부",
+  "en": "Control",
+  "en-GB": "Control",
+  "zh": "控件",
+  "zh-Hant": "控制元件",
+  "ja": "操作部",
+  "fr": "Commande"
+ },
+ "th_fn": {
+  "ko": "기능",
+  "en": "What it does",
+  "en-GB": "What it does",
+  "zh": "功能",
+  "zh-Hant": "功能",
+  "ja": "機能",
+  "fr": "Rôle"
+ },
+ "r1": {
+  "ko": "클릭 = 선택, 더블클릭 = ON/OFF, 좌우 드래그 = 순서 변경 (AMP 타일은 왼쪽 AMP1 / 오른쪽 AMP2)",
+  "en": "Click = select, double-click = on/off, drag left/right = reorder (AMP tile: left half AMP1 / right half AMP2)",
+  "en-GB": "Click = select, double-click = on/off, drag left/right = reorder (AMP tile: left half AMP1 / right half AMP2)",
+  "zh": "单击 = 选择，双击 = 开/关，左右拖动 = 调整顺序（AMP 方块左半为 AMP1，右半为 AMP2）",
+  "zh-Hant": "單擊 = 選擇，雙擊 = 開/關，左右拖動 = 調整順序（AMP 方塊左半為 AMP1，右半為 AMP2）",
+  "ja": "クリック = 選択、ダブルクリック = ON/OFF、左右ドラッグ = 並べ替え（AMP タイルは左が AMP1 / 右が AMP2）",
+  "fr": "Clic = sélection, double-clic = marche/arrêt, glisser à gauche/droite = déplacer (tuile AMP : moitié gauche AMP1 / droite AMP2)"
+ },
+ "r2": {
+  "ko": "선택 블록의 현재 페이지 파라미터. LCD의 값 위를 드래그해도 됩니다",
+  "en": "Parameters on the current page of the selected block. You can also drag the values on the LCD",
+  "en-GB": "Parameters on the current page of the selected block. You can also drag the values on the LCD",
+  "zh": "所选模块当前页的参数。也可以直接在 LCD 数值上拖动",
+  "zh-Hant": "所選模組當前頁的引數。也可以直接在 LCD 數值上拖動",
+  "ja": "選択ブロックの現在ページのパラメーター。LCD の値の上をドラッグしても調整できます",
+  "fr": "Paramètres de la page courante du bloc sélectionné. Vous pouvez aussi faire glisser les valeurs sur l'écran"
+ },
+ "r3": {
+  "ko": "블록 켜기/끄기, 모델 변경, 파라미터 페이지 이동, 블록 위치 이동",
+  "en": "Block on/off, change model, change parameter page, move the block",
+  "en-GB": "Block on/off, change model, change parameter page, move the block",
+  "zh": "模块开/关、切换模型、翻页参数、移动模块位置",
+  "zh-Hant": "模組開/關、切換模型、翻頁引數、移動模組位置",
+  "ja": "ブロックの ON/OFF、モデル変更、パラメーターページ移動、ブロックの位置移動",
+  "fr": "Activer/désactiver le bloc, changer de modèle, changer de page de paramètres, déplacer le bloc"
+ },
+ "r4": {
+  "ko": "패치 레벨, BPM, CTL1–3 할당, AMP A/B 밸런스",
+  "en": "Patch level, BPM, CTL1–3 assignments, AMP A/B balance",
+  "en-GB": "Patch level, BPM, CTL1–3 assignments, AMP A/B balance",
+  "zh": "音色电平、BPM、CTL1–3 分配、AMP A/B 平衡",
+  "zh-Hant": "音色電平、BPM、CTL1–3 分配、AMP A/B 平衡",
+  "ja": "パッチレベル、BPM、CTL1–3 の割り当て、AMP A/B バランス",
+  "fr": "Niveau du patch, BPM, assignation CTL1–3, balance AMP A/B"
+ },
+ "r5": {
+  "ko": "이름 변경, 초기화, 패치 목록, 가져오기/내보내기(<code>.onyxpatch</code>), 사용자 IR 로드, 시스템 설정",
+  "en": "Rename, initialize, patch list, import/export (<code>.onyxpatch</code>), load user IR, system settings",
+  "en-GB": "Rename, initialise, patch list, import/export (<code>.onyxpatch</code>), load user IR, system settings",
+  "zh": "重命名、初始化、音色列表、导入/导出（<code>.onyxpatch</code>）、载入用户 IR、系统设置",
+  "zh-Hant": "重新命名、初始化、音色列表、匯入/匯出（<code>.onyxpatch</code>）、載入使用者 IR、系統設定",
+  "ja": "名前の変更、初期化、パッチ一覧、インポート/エクスポート（<code>.onyxpatch</code>）、ユーザー IR の読み込み、システム設定",
+  "fr": "Renommer, initialiser, liste des patchs, import/export (<code>.onyxpatch</code>), charger une IR, réglages système"
+ },
+ "r6": {
+  "ko": "사용자 슬롯(U01-1 … U50-4)에 저장 — 편집 중이면 LED가 깜빡입니다",
+  "en": "Save to a user slot (U01-1 … U50-4) — the LED blinks while the patch is edited",
+  "en-GB": "Save to a user slot (U01-1 … U50-4) — the LED blinks while the patch is edited",
+  "zh": "保存到用户位置（U01-1 … U50-4）——编辑中 LED 会闪烁",
+  "zh-Hant": "儲存到使用者位置（U01-1 … U50-4）——編輯中 LED 會閃爍",
+  "ja": "ユーザースロット（U01-1 … U50-4）に保存 — 編集中は LED が点滅します",
+  "fr": "Enregistrer dans un emplacement utilisateur (U01-1 … U50-4) — la LED clignote pendant l'édition"
+ },
+ "r7": {
+  "ko": "하드웨어처럼 뱅크를 예약(깜빡임)한 뒤 번호 스위치로 확정",
+  "en": "Queue a bank (blinking), then confirm it with a number switch — just like hardware",
+  "en-GB": "Queue a bank (blinking), then confirm it with a number switch — just like hardware",
+  "zh": "像硬件一样先预选音色库（闪烁），再按数字开关确认",
+  "zh-Hant": "像硬體一樣先預選音色庫（閃爍），再按數字開關確認",
+  "ja": "ハードウェアと同じく、バンクを予約（点滅）してから番号スイッチで確定",
+  "fr": "Pré-sélectionnez une banque (clignotante), puis validez avec un commutateur numéroté — comme sur le matériel"
+ },
+ "r8": {
+  "ko": "할당된 블록 토글 / TAP TEMPO / TUNER / AMP A/B",
+  "en": "Toggle the assigned block / TAP TEMPO / TUNER / AMP A/B",
+  "en-GB": "Toggle the assigned block / TAP TEMPO / TUNER / AMP A/B",
+  "zh": "切换所分配的模块 / TAP TEMPO / TUNER / AMP A/B",
+  "zh-Hant": "切換所分配的模組 / TAP TEMPO / TUNER / AMP A/B",
+  "ja": "割り当てたブロックのトグル / TAP TEMPO / TUNER / AMP A/B",
+  "fr": "Bascule du bloc assigné / TAP TEMPO / TUNER / AMP A/B"
+ },
+ "r9": {
+  "ko": "드래그 = 페달, 토 영역 클릭 = 와우 ON/OFF. 와우가 켜져 있으면 와우, 아니면 볼륨 제어 (MIDI CC#11 동일)",
+  "en": "Drag = pedal, click the toe = wah on/off. Controls the wah when it's on, otherwise volume (same via MIDI CC#11)",
+  "en-GB": "Drag = pedal, click the toe = wah on/off. Controls the wah when it's on, otherwise volume (same via MIDI CC#11)",
+  "zh": "拖动 = 踏板，点击踏板前端 = 哇音开/关。哇音打开时控制哇音，否则控制音量（MIDI CC#11 同样有效）",
+  "zh-Hant": "拖動 = 踏板，點選踏板前端 = 哇音開/關。哇音開啟時控制哇音，否則控制音量（MIDI CC#11 同樣有效）",
+  "ja": "ドラッグ = ペダル、つま先部分をクリック = ワウ ON/OFF。ワウが ON ならワウ、OFF なら音量を制御（MIDI CC#11 も同じ）",
+  "fr": "Glisser = pédale, clic sur la pointe = wah marche/arrêt. Pilote la wah si elle est active, sinon le volume (idem via MIDI CC#11)"
+ },
+ "r10": {
+  "ko": "튜너(뮤트 선택), 탭 템포, 호스트 템포 동기화",
+  "en": "Tuner (optional mute), tap tempo, host tempo sync",
+  "en-GB": "Tuner (optional mute), tap tempo, host tempo sync",
+  "zh": "调音器（可选静音）、Tap Tempo、宿主速度同步",
+  "zh-Hant": "調音器（可選靜音）、Tap Tempo、宿主速度同步",
+  "ja": "チューナー（ミュート選択可）、タップテンポ、ホストテンポ同期",
+  "fr": "Accordeur (sourdine au choix), tap tempo, synchro sur le tempo de l'hôte"
+ },
+ "patches_h": {
+  "ko": "팩토리 프리셋 20개",
+  "en": "20 factory presets",
+  "en-GB": "20 factory presets",
+  "zh": "20 个出厂音色",
+  "zh-Hant": "20 個出廠音色",
+  "ja": "ファクトリープリセット20個",
+  "fr": "20 presets d'usine"
+ },
+ "inst_h2": {
+  "ko": "설치하기",
+  "en": "Installation",
+  "en-GB": "Installation",
+  "zh": "安装",
+  "zh-Hant": "安裝",
+  "ja": "インストール",
+  "fr": "Installation"
+ },
+ "inst_sub": {
+  "ko": "Apple 공증(Notarization)을 받지 않은 개인 배포 플러그인이라, 처음 한 번은 macOS의 보안 확인을 직접 풀어 주어야 합니다.",
+  "en": "This personally distributed plug-in isn't notarized by Apple, so you need to clear macOS's security check once.",
+  "en-GB": "This personally distributed plug-in isn't notarised by Apple, so you need to clear macOS's security check once.",
+  "zh": "这是未经 Apple 公证的个人发布插件，首次使用前需要手动解除一次 macOS 的安全检查。",
+  "zh-Hant": "這是未經 Apple 公證的個人釋出外掛，首次使用前需要手動解除一次 macOS 的安全檢查。",
+  "ja": "Apple の公証を受けていない個人配布のプラグインのため、最初に一度だけ macOS のセキュリティ確認を手動で解除する必要があります。",
+  "fr": "Ce plug-in distribué à titre personnel n'est pas notarié par Apple : il faut lever une fois le contrôle de sécurité de macOS."
+ },
+ "s1_h": {
+  "ko": "내려받아 압축 풀기",
+  "en": "Download and unzip",
+  "en-GB": "Download and unzip",
+  "zh": "下载并解压",
+  "zh-Hant": "下載並解壓",
+  "ja": "ダウンロードして展開",
+  "fr": "Télécharger et décompresser"
+ },
+ "s1_p": {
+  "ko": "<a data-repo=\"releases/latest\" href=\"#\">Releases 페이지</a>에서 <code>OnyxRig-macOS.zip</code>을 받아 압축을 풉니다. 안에 <code>Onyx Rig.vst3</code>, <code>Onyx Rig.component</code>, <code>Onyx Rig.app</code>이 들어 있습니다.",
+  "en": "Get <code>OnyxRig-macOS.zip</code> from the <a data-repo=\"releases/latest\" href=\"#\">Releases page</a> and unzip it. Inside are <code>Onyx Rig.vst3</code>, <code>Onyx Rig.component</code> and <code>Onyx Rig.app</code>.",
+  "en-GB": "Get <code>OnyxRig-macOS.zip</code> from the <a data-repo=\"releases/latest\" href=\"#\">Releases page</a> and unzip it. Inside are <code>Onyx Rig.vst3</code>, <code>Onyx Rig.component</code> and <code>Onyx Rig.app</code>.",
+  "zh": "从 <a data-repo=\"releases/latest\" href=\"#\">Releases 页面</a> 下载 <code>OnyxRig-macOS.zip</code> 并解压。其中包含 <code>Onyx Rig.vst3</code>、<code>Onyx Rig.component</code> 和 <code>Onyx Rig.app</code>。",
+  "zh-Hant": "從 <a data-repo=\"releases/latest\" href=\"#\">Releases 頁面</a> 下載 <code>OnyxRig-macOS.zip</code> 並解壓。其中包含 <code>Onyx Rig.vst3</code>、<code>Onyx Rig.component</code> 和 <code>Onyx Rig.app</code>。",
+  "ja": "<a data-repo=\"releases/latest\" href=\"#\">Releases ページ</a>から <code>OnyxRig-macOS.zip</code> をダウンロードして展開します。中に <code>Onyx Rig.vst3</code>、<code>Onyx Rig.component</code>、<code>Onyx Rig.app</code> が入っています。",
+  "fr": "Téléchargez <code>OnyxRig-macOS.zip</code> depuis la <a data-repo=\"releases/latest\" href=\"#\">page Releases</a> et décompressez-le. Il contient <code>Onyx Rig.vst3</code>, <code>Onyx Rig.component</code> et <code>Onyx Rig.app</code>."
+ },
+ "s2_h": {
+  "ko": "플러그인 폴더로 복사",
+  "en": "Copy to the plug-in folders",
+  "en-GB": "Copy to the plug-in folders",
+  "zh": "复制到插件文件夹",
+  "zh-Hant": "複製到外掛資料夾",
+  "ja": "プラグインフォルダへコピー",
+  "fr": "Copier dans les dossiers de plug-ins"
+ },
+ "s2_p": {
+  "ko": "쓰는 형식만 복사하면 됩니다. Finder에서 <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd>를 누르고 경로를 붙여 넣으면 폴더가 바로 열립니다.",
+  "en": "Copy only the formats you use. In Finder, press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> and paste a path to jump straight to the folder.",
+  "en-GB": "Copy only the formats you use. In Finder, press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> and paste a path to jump straight to the folder.",
+  "zh": "只需复制你使用的格式。在 Finder 中按 <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> 并粘贴路径即可直接打开文件夹。",
+  "zh-Hant": "只需複製你使用的格式。在 Finder 中按 <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> 並貼上路徑即可直接開啟資料夾。",
+  "ja": "使う形式だけコピーすれば OK です。Finder で <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> を押してパスを貼り付けると、そのフォルダがすぐ開きます。",
+  "fr": "Copiez seulement les formats que vous utilisez. Dans le Finder, faites <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> et collez un chemin pour ouvrir le dossier."
+ },
+ "s2_c1": {
+  "ko": "# VST3",
+  "en": "# VST3",
+  "en-GB": "# VST3",
+  "zh": "# VST3",
+  "zh-Hant": "# VST3",
+  "ja": "# VST3",
+  "fr": "# VST3"
+ },
+ "s2_c2": {
+  "ko": "# AU (Logic Pro · GarageBand)",
+  "en": "# AU (Logic Pro · GarageBand)",
+  "en-GB": "# AU (Logic Pro · GarageBand)",
+  "zh": "# AU（Logic Pro · GarageBand）",
+  "zh-Hant": "# AU（Logic Pro · GarageBand）",
+  "ja": "# AU（Logic Pro · GarageBand）",
+  "fr": "# AU (Logic Pro · GarageBand)"
+ },
+ "s2_c3": {
+  "ko": "# 단독 실행 앱",
+  "en": "# Standalone app",
+  "en-GB": "# Standalone app",
+  "zh": "# 独立运行程序",
+  "zh-Hant": "# 獨立執行程式",
+  "ja": "# スタンドアロンアプリ",
+  "fr": "# Application autonome"
+ },
+ "s3_h": {
+  "ko": "보안 확인 풀기",
+  "en": "Clear the security check",
+  "en-GB": "Clear the security check",
+  "zh": "解除安全检查",
+  "zh-Hant": "解除安全檢查",
+  "ja": "セキュリティ確認を解除",
+  "fr": "Lever le contrôle de sécurité"
+ },
+ "s3_p1": {
+  "ko": "플러그인은 DAW 안에서 열리기 때문에 \"그래도 열기\" 버튼이 나오지 않을 수 있습니다. 터미널에서 아래 명령으로 격리 속성을 지워 주세요.",
+  "en": "Plug-ins open inside your DAW, so macOS may never show an \"Open Anyway\" button. Remove the quarantine flag in Terminal instead:",
+  "en-GB": "Plug-ins open inside your DAW, so macOS may never show an \"Open Anyway\" button. Remove the quarantine flag in Terminal instead:",
+  "zh": "插件在 DAW 内打开，macOS 可能不会显示“仍要打开”按钮。请在终端中用以下命令移除隔离属性：",
+  "zh-Hant": "外掛在 DAW 內開啟，macOS 可能不會顯示「仍要開啟」按鈕。請在終端機中用以下命令移除隔離屬性：",
+  "ja": "プラグインは DAW の中で開くため、「このまま開く」ボタンが表示されないことがあります。ターミナルで次のコマンドを実行して隔離属性を外してください。",
+  "fr": "Les plug-ins s'ouvrent dans la STAN, donc macOS peut ne jamais proposer « Ouvrir quand même ». Retirez plutôt l'attribut de quarantaine dans le Terminal :"
+ },
+ "s3_p2": {
+  "ko": "단독 실행 앱만 쓴다면 처음 열 때 경고 창을 <b>완료</b>로 닫고 <span class=\"path\">시스템 설정 › 개인정보 보호 및 보안</span>의 <b>그래도 열기</b>를 눌러도 됩니다.",
+  "en": "If you only use the standalone app, you can also close the first warning with <b>Done</b> and click <b>Open Anyway</b> in <span class=\"path\">System Settings › Privacy &amp; Security</span>.",
+  "en-GB": "If you only use the standalone app, you can also close the first warning with <b>Done</b> and click <b>Open Anyway</b> in <span class=\"path\">System Settings › Privacy &amp; Security</span>.",
+  "zh": "如果只用独立运行程序，也可以在首次打开时用<b>完成</b>关闭警告，然后在<span class=\"path\">系统设置 › 隐私与安全性</span>中点击<b>仍要打开</b>。",
+  "zh-Hant": "如果只用獨立執行程式，也可以在首次開啟時用<b>完成</b>關閉警告，然後在<span class=\"path\">系統設定 › 隱私與安全性</span>中點選<b>仍要開啟</b>。",
+  "ja": "スタンドアロンアプリだけを使う場合は、最初の警告を<b>完了</b>で閉じ、<span class=\"path\">システム設定 › プライバシーとセキュリティ</span>の<b>このまま開く</b>を押しても構いません。",
+  "fr": "Si vous n'utilisez que l'application autonome, fermez le premier avertissement avec <b>Terminé</b> puis cliquez sur <b>Ouvrir quand même</b> dans <span class=\"path\">Réglages Système › Confidentialité et sécurité</span>."
+ },
+ "s4_h": {
+  "ko": "DAW에서 다시 스캔",
+  "en": "Rescan in your DAW",
+  "en-GB": "Rescan in your DAW",
+  "zh": "在 DAW 中重新扫描",
+  "zh-Hant": "在 DAW 中重新掃描",
+  "ja": "DAW で再スキャン",
+  "fr": "Relancer l'analyse dans la STAN"
+ },
+ "s4_p": {
+  "ko": "Logic Pro, GarageBand, REAPER, Ableton Live 등에서 플러그인을 다시 스캔하고 기타 트랙 인서트에 <b>Onyx Audio › Onyx Rig</b>를 넣습니다. Logic에서 보이지 않으면 Logic을 다시 시작해 보세요.",
+  "en": "Rescan plug-ins in Logic Pro, GarageBand, REAPER, Ableton Live or your DAW of choice, then insert <b>Onyx Audio › Onyx Rig</b> on a guitar track. If Logic doesn't list it, restart Logic.",
+  "en-GB": "Rescan plug-ins in Logic Pro, GarageBand, REAPER, Ableton Live or your DAW of choice, then insert <b>Onyx Audio › Onyx Rig</b> on a guitar track. If Logic doesn't list it, restart Logic.",
+  "zh": "在 Logic Pro、GarageBand、REAPER、Ableton Live 等宿主中重新扫描插件，然后在吉他音轨插入 <b>Onyx Audio › Onyx Rig</b>。若 Logic 中找不到，请重新启动 Logic。",
+  "zh-Hant": "在 Logic Pro、GarageBand、REAPER、Ableton Live 等宿主中重新掃描外掛，然後在吉他音軌插入 <b>Onyx Audio › Onyx Rig</b>。若 Logic 中找不到，請重新啟動 Logic。",
+  "ja": "Logic Pro、GarageBand、REAPER、Ableton Live などでプラグインを再スキャンし、ギタートラックのインサートに <b>Onyx Audio › Onyx Rig</b> を挿します。Logic に表示されない場合は Logic を再起動してください。",
+  "fr": "Relancez l'analyse des plug-ins dans Logic Pro, GarageBand, REAPER, Ableton Live ou autre, puis insérez <b>Onyx Audio › Onyx Rig</b> sur une piste guitare. S'il n'apparaît pas dans Logic, redémarrez Logic."
+ },
+ "note": {
+  "ko": "<b>단독 실행 앱은 마이크 권한을 묻습니다.</b> 오디오 인터페이스의 기타 입력을 받기 위한 것이니 <b>허용</b>을 눌러 주세요. 놓쳤다면 <span class=\"path\">시스템 설정 › 개인정보 보호 및 보안 › 마이크</span>에서 켤 수 있습니다.",
+  "en": "<b>The standalone app asks for microphone access.</b> It needs this to receive your guitar from the audio interface, so click <b>Allow</b>. If you missed it, turn it on in <span class=\"path\">System Settings › Privacy &amp; Security › Microphone</span>.",
+  "en-GB": "<b>The standalone app asks for microphone access.</b> It needs this to receive your guitar from the audio interface, so click <b>Allow</b>. If you missed it, turn it on in <span class=\"path\">System Settings › Privacy &amp; Security › Microphone</span>.",
+  "zh": "<b>独立运行程序会请求麦克风权限。</b>这是为了接收声卡上的吉他输入，请点击<b>允许</b>。如果错过了，可以在<span class=\"path\">系统设置 › 隐私与安全性 › 麦克风</span>中打开。",
+  "zh-Hant": "<b>獨立執行程式會請求麥克風許可權。</b>這是為了接收音效卡上的吉他輸入，請點選<b>允許</b>。如果錯過了，可以在<span class=\"path\">系統設定 › 隱私與安全性 › 麥克風</span>中開啟。",
+  "ja": "<b>スタンドアロンアプリはマイクへのアクセスを求めます。</b>オーディオインターフェースからギターの入力を受け取るためなので、<b>許可</b>を押してください。見逃した場合は<span class=\"path\">システム設定 › プライバシーとセキュリティ › マイク</span>でオンにできます。",
+  "fr": "<b>L'application autonome demande l'accès au micro.</b> C'est nécessaire pour recevoir la guitare depuis l'interface audio : cliquez sur <b>Autoriser</b>. Sinon, activez-le dans <span class=\"path\">Réglages Système › Confidentialité et sécurité › Microphone</span>."
+ },
+ "copy": {
+  "ko": "복사",
+  "en": "Copy",
+  "en-GB": "Copy",
+  "zh": "复制",
+  "zh-Hant": "複製",
+  "ja": "コピー",
+  "fr": "Copier"
+ },
+ "copied": {
+  "ko": "복사됨",
+  "en": "Copied",
+  "en-GB": "Copied",
+  "zh": "已复制",
+  "zh-Hant": "已複製",
+  "ja": "コピーしました",
+  "fr": "Copié"
+ },
+ "lic_h2": {
+  "ko": "무료이고, 소스도 열려 있습니다.",
+  "en": "Free, with the source in the open.",
+  "en-GB": "Free, with the source in the open.",
+  "zh": "免费，并且开放源代码。",
+  "zh-Hant": "免費，並且開放原始碼。",
+  "ja": "無料で、ソースも公開しています。",
+  "fr": "Gratuit, et le code source est ouvert."
+ },
+ "lic_sub": {
+  "ko": "Onyx Rig는 GNU AGPL v3(또는 그 이후 버전)으로 배포되는 자유 소프트웨어입니다. JUCE 프레임워크를 AGPLv3로 사용합니다.",
+  "en": "Onyx Rig is free software under the GNU AGPL v3 (or any later version). It uses the JUCE framework under the AGPLv3.",
+  "en-GB": "Onyx Rig is free software under the GNU AGPL v3 (or any later version). It uses the JUCE framework under the AGPLv3.",
+  "zh": "Onyx Rig 是以 GNU AGPL v3（或更高版本）发布的自由软件，并以 AGPLv3 使用 JUCE 框架。",
+  "zh-Hant": "Onyx Rig 是以 GNU AGPL v3（或更高版本）釋出的自由軟體，並以 AGPLv3 使用 JUCE 框架。",
+  "ja": "Onyx Rig は GNU AGPL v3（またはそれ以降のバージョン）で配布されるフリーソフトウェアです。JUCE フレームワークを AGPLv3 で使用しています。",
+  "fr": "Onyx Rig est un logiciel libre sous licence GNU AGPL v3 (ou toute version ultérieure). Il utilise le framework JUCE sous AGPLv3."
+ },
+ "lic_ok_h": {
+  "ko": "할 수 있는 것",
+  "en": "You can",
+  "en-GB": "You can",
+  "zh": "你可以",
+  "zh-Hant": "你可以",
+  "ja": "できること",
+  "fr": "Vous pouvez"
+ },
+ "lic_ok_p": {
+  "ko": "<ul><li>개인·업무·상업 음악 제작 등 어떤 목적으로든 무료 사용</li><li>소스 코드를 받아 연구·수정</li><li>원본이나 수정본을 재배포</li><li>Onyx Rig로 만든 녹음·음악은 온전히 여러분의 것</li></ul>",
+  "en": "<ul><li>Use it free for any purpose — personal, professional or commercial music production</li><li>Get the source code, study it and change it</li><li>Redistribute original or modified copies</li><li>Keep full ownership of anything you record with it</li></ul>",
+  "en-GB": "<ul><li>Use it free for any purpose — personal, professional or commercial music production</li><li>Get the source code, study it and change it</li><li>Redistribute original or modified copies</li><li>Keep full ownership of anything you record with it</li></ul>",
+  "zh": "<ul><li>出于任何目的免费使用，包括个人、职业和商业音乐制作</li><li>获取源代码进行研究和修改</li><li>再分发原版或修改版</li><li>用 Onyx Rig 录制的音乐完全归你所有</li></ul>",
+  "zh-Hant": "<ul><li>出於任何目的免費使用，包括個人、職業和商業音樂製作</li><li>獲取原始碼進行研究和修改</li><li>再分發原版或修改版</li><li>用 Onyx Rig 錄製的音樂完全歸你所有</li></ul>",
+  "ja": "<ul><li>個人・業務・商用の音楽制作など、どんな目的でも無料で使用</li><li>ソースコードを入手して研究・改変</li><li>オリジナルや改変版の再配布</li><li>Onyx Rig で録音した音楽は完全にあなたのもの</li></ul>",
+  "fr": "<ul><li>L'utiliser gratuitement pour tout usage — personnel, professionnel ou production musicale commerciale</li><li>Obtenir le code source, l'étudier et le modifier</li><li>Redistribuer des copies originales ou modifiées</li><li>Rester pleinement propriétaire de ce que vous enregistrez avec</li></ul>"
+ },
+ "lic_no_h": {
+  "ko": "재배포할 때의 조건",
+  "en": "When you redistribute",
+  "en-GB": "When you redistribute",
+  "zh": "再分发时的条件",
+  "zh-Hant": "再分發時的條件",
+  "ja": "再配布するときの条件",
+  "fr": "Si vous redistribuez"
+ },
+ "lic_no_p": {
+  "ko": "<ul><li>수정본도 같은 AGPL로 배포하고 소스 코드를 함께 제공</li><li>저작권·라이선스 고지를 그대로 유지</li><li>수정본을 네트워크 서비스로 제공해도 이용자에게 소스 제공</li></ul>",
+  "en": "<ul><li>Release modified versions under the same AGPL, with their source code</li><li>Keep the copyright and license notices intact</li><li>Offer the source to users even when you provide a modified version over a network</li></ul>",
+  "en-GB": "<ul><li>Release modified versions under the same AGPL, with their source code</li><li>Keep the copyright and licence notices intact</li><li>Offer the source to users even when you provide a modified version over a network</li></ul>",
+  "zh": "<ul><li>修改版也须以相同的 AGPL 发布并提供源代码</li><li>保留版权与许可证声明</li><li>即使通过网络服务提供修改版，也须向用户提供源代码</li></ul>",
+  "zh-Hant": "<ul><li>修改版也須以相同的 AGPL 釋出並提供原始碼</li><li>保留版權與許可證宣告</li><li>即使透過網路服務提供修改版，也須向使用者提供原始碼</li></ul>",
+  "ja": "<ul><li>改変版も同じ AGPL で配布し、ソースコードを提供</li><li>著作権表示とライセンス表示をそのまま保持</li><li>改変版をネットワーク経由で提供する場合も利用者にソースを提供</li></ul>",
+  "fr": "<ul><li>Publier les versions modifiées sous la même AGPL, avec leur code source</li><li>Conserver intacts les avis de copyright et de licence</li><li>Fournir le code source aux utilisateurs même pour une version modifiée proposée via un réseau</li></ul>"
+ },
+ "lic_war_h": {
+  "ko": "알아 두세요",
+  "en": "Good to know",
+  "en-GB": "Good to know",
+  "zh": "须知",
+  "zh-Hant": "須知",
+  "ja": "ご注意",
+  "fr": "À savoir"
+ },
+ "lic_war_p": {
+  "ko": "소프트웨어는 \"있는 그대로\" 제공되며 어떠한 보증도 하지 않습니다. BOSS, GT-1000은 Roland Corporation의 상표이며, Onyx Rig는 Roland/BOSS와 무관합니다. 서드파티 고지는 각 번들의 <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>에 있습니다.",
+  "en": "The software is provided \"as is\", without warranty of any kind. BOSS and GT-1000 are trademarks of Roland Corporation; Onyx Rig is not affiliated with Roland/BOSS. Third-party notices are in each bundle at <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>.",
+  "en-GB": "The software is provided \"as is\", without warranty of any kind. BOSS and GT-1000 are trademarks of Roland Corporation; Onyx Rig is not affiliated with Roland/BOSS. Third-party notices are in each bundle at <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>.",
+  "zh": "本软件按“原样”提供，不作任何保证。BOSS、GT-1000 是 Roland Corporation 的商标，Onyx Rig 与 Roland/BOSS 无关。第三方声明位于各插件包的 <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>。",
+  "zh-Hant": "本軟體按「原樣」提供，不作任何保證。BOSS、GT-1000 是 Roland Corporation 的商標，Onyx Rig 與 Roland/BOSS 無關。第三方宣告位於各外掛包的 <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>。",
+  "ja": "ソフトウェアは「現状のまま」提供され、いかなる保証もありません。BOSS、GT-1000 は Roland Corporation の商標であり、Onyx Rig は Roland/BOSS とは無関係です。サードパーティの表示は各バンドルの <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code> にあります。",
+  "fr": "Le logiciel est fourni « tel quel », sans aucune garantie. BOSS et GT-1000 sont des marques de Roland Corporation ; Onyx Rig n'est pas affilié à Roland/BOSS. Les mentions tierces se trouvent dans chaque bundle, sous <code>Contents/Resources/THIRD_PARTY_NOTICES.txt</code>."
+ },
+ "lic_link": {
+  "ko": "라이선스 전문 읽기 →",
+  "en": "Read the full license →",
+  "en-GB": "Read the full licence →",
+  "zh": "阅读许可证全文 →",
+  "zh-Hant": "閱讀許可證全文 →",
+  "ja": "ライセンス全文を読む →",
+  "fr": "Lire le texte intégral de la licence →"
+ },
+ "lic_src": {
+  "ko": "소스 코드 →",
+  "en": "Source code →",
+  "en-GB": "Source code →",
+  "zh": "源代码 →",
+  "zh-Hant": "原始碼 →",
+  "ja": "ソースコード →",
+  "fr": "Code source →"
+ },
+ "faq_h2": {
+  "ko": "자주 묻는 질문",
+  "en": "FAQ",
+  "en-GB": "FAQ",
+  "zh": "常见问题",
+  "zh-Hant": "常見問題",
+  "ja": "よくある質問",
+  "fr": "Questions fréquentes"
+ },
+ "q1": {
+  "ko": "GT-1000 패치 파일(.tsl)을 불러올 수 있나요?",
+  "en": "Can it load GT-1000 patch files (.tsl)?",
+  "en-GB": "Can it load GT-1000 patch files (.tsl)?",
+  "zh": "能载入 GT-1000 音色文件（.tsl）吗？",
+  "zh-Hant": "能載入 GT-1000 音色檔案（.tsl）嗎？",
+  "ja": "GT-1000 のパッチファイル（.tsl）を読み込めますか？",
+  "fr": "Peut-il charger les patchs GT-1000 (.tsl) ?"
+ },
+ "a1": {
+  "ko": "아니요. \"호환\"은 블록 구성과 조작 방식 기준이며, BOSS Tone Studio의 패치 파일은 읽지 않습니다. Onyx Rig 패치는 MENU에서 <code>.onyxpatch</code>로 가져오기/내보내기 할 수 있습니다.",
+  "en": "No. The similarity is in the block layout and workflow; BOSS Tone Studio patch files aren't read. Onyx Rig patches can be imported/exported as <code>.onyxpatch</code> from MENU.",
+  "en-GB": "No. The similarity is in the block layout and workflow; BOSS Tone Studio patch files aren't read. Onyx Rig patches can be imported/exported as <code>.onyxpatch</code> from MENU.",
+  "zh": "不能。“兼容”指的是模块结构和操作方式，不读取 BOSS Tone Studio 的音色文件。Onyx Rig 的音色可在 MENU 中以 <code>.onyxpatch</code> 导入/导出。",
+  "zh-Hant": "不能。「相容」指的是模組結構和操作方式，不讀取 BOSS Tone Studio 的音色檔案。Onyx Rig 的音色可在 MENU 中以 <code>.onyxpatch</code> 匯入/匯出。",
+  "ja": "いいえ。「互換」はブロック構成と操作方法の話で、BOSS Tone Studio のパッチファイルは読み込みません。Onyx Rig のパッチは MENU から <code>.onyxpatch</code> としてインポート/エクスポートできます。",
+  "fr": "Non. La ressemblance porte sur la disposition des blocs et la logique de jeu ; les fichiers BOSS Tone Studio ne sont pas lus. Les patchs Onyx Rig s'importent/s'exportent en <code>.onyxpatch</code> depuis MENU."
+ },
+ "q2": {
+  "ko": "Logic에서 MIDI 프로그램 체인지가 안 돼요.",
+  "en": "MIDI program change doesn't work in Logic.",
+  "en-GB": "MIDI program change doesn't work in Logic.",
+  "zh": "在 Logic 中 MIDI 程序变更无效。",
+  "zh-Hant": "在 Logic 中 MIDI 程式變更無效。",
+  "ja": "Logic で MIDI プログラムチェンジが効きません。",
+  "fr": "Le Program Change MIDI ne fonctionne pas dans Logic."
+ },
+ "a2": {
+  "ko": "AU는 일반 이펙트(<code>aufx</code>)로 등록되어 Logic에서는 MIDI(PC/CC)가 전달되지 않습니다. VST3를 지원하는 DAW나 단독 실행 앱에서는 동작합니다.",
+  "en": "The AU registers as a plain effect (<code>aufx</code>), so Logic doesn't pass MIDI (PC/CC) to it. It works in VST3 hosts and in the standalone app.",
+  "en-GB": "The AU registers as a plain effect (<code>aufx</code>), so Logic doesn't pass MIDI (PC/CC) to it. It works in VST3 hosts and in the standalone app.",
+  "zh": "AU 以普通效果器（<code>aufx</code>）注册，因此 Logic 不会向其传递 MIDI（PC/CC）。在支持 VST3 的宿主或独立运行程序中可正常使用。",
+  "zh-Hant": "AU 以普通效果器（<code>aufx</code>）註冊，因此 Logic 不會向其傳遞 MIDI（PC/CC）。在支援 VST3 的宿主或獨立執行程式中可正常使用。",
+  "ja": "AU は通常のエフェクト（<code>aufx</code>）として登録されるため、Logic では MIDI（PC/CC）が渡されません。VST3 対応の DAW やスタンドアロンアプリでは動作します。",
+  "fr": "L'AU est déclaré comme simple effet (<code>aufx</code>), donc Logic ne lui transmet pas le MIDI (PC/CC). Cela fonctionne dans les hôtes VST3 et dans l'application autonome."
+ },
+ "q3": {
+  "ko": "실제로 마이킹한 캐비닛 소리를 쓰고 싶어요.",
+  "en": "I want a real miked-cabinet sound.",
+  "en-GB": "I want a real miked-cabinet sound.",
+  "zh": "我想用真实话筒拾音的箱体声音。",
+  "zh-Hant": "我想用真實話筒拾音的箱體聲音。",
+  "ja": "実際にマイク録りしたキャビネットの音を使いたいです。",
+  "fr": "Je veux le son d'un vrai baffle repris au micro."
+ },
+ "a3": {
+  "ko": "내장 캐비닛은 합성 IR입니다. MENU › Load User IR에서 WAV/AIFF 형식의 IR 파일을 불러오세요.",
+  "en": "The built-in cabinets are synthesized IRs. Load any WAV/AIFF impulse response from MENU › Load User IR.",
+  "en-GB": "The built-in cabinets are synthesised IRs. Load any WAV/AIFF impulse response from MENU › Load User IR.",
+  "zh": "内置箱体为合成 IR。请在 MENU › Load User IR 中载入 WAV/AIFF 格式的 IR 文件。",
+  "zh-Hant": "內建箱體為合成 IR。請在 MENU › Load User IR 中載入 WAV/AIFF 格式的 IR 檔案。",
+  "ja": "内蔵キャビネットは合成 IR です。MENU › Load User IR から WAV/AIFF 形式の IR ファイルを読み込んでください。",
+  "fr": "Les baffles intégrés sont des IR de synthèse. Chargez une réponse impulsionnelle WAV/AIFF via MENU › Load User IR."
+ },
+ "q4": {
+  "ko": "루퍼나 SEND/RETURN이 있나요?",
+  "en": "Is there a looper or SEND/RETURN?",
+  "en-GB": "Is there a looper or SEND/RETURN?",
+  "zh": "有乐句循环器或 SEND/RETURN 吗？",
+  "zh-Hant": "有樂句迴圈器或 SEND/RETURN 嗎？",
+  "ja": "ルーパーや SEND/RETURN はありますか？",
+  "fr": "Y a-t-il un looper ou un SEND/RETURN ?"
+ },
+ "a4": {
+  "ko": "현재 버전에는 루퍼, 하모니스트, 외부 SEND/RETURN이 없습니다.",
+  "en": "Not in this version — there's no looper, harmonist or external SEND/RETURN.",
+  "en-GB": "Not in this version — there's no looper, harmonist or external SEND/RETURN.",
+  "zh": "当前版本没有乐句循环器、和声器和外部 SEND/RETURN。",
+  "zh-Hant": "當前版本沒有樂句迴圈器、和聲器和外部 SEND/RETURN。",
+  "ja": "現在のバージョンにはルーパー、ハーモニスト、外部 SEND/RETURN はありません。",
+  "fr": "Pas dans cette version : ni looper, ni harmoniseur, ni SEND/RETURN externe."
+ },
+ "q5": {
+  "ko": "내가 만든 패치는 어디에 저장되나요?",
+  "en": "Where are my patches saved?",
+  "en-GB": "Where are my patches saved?",
+  "zh": "我的音色保存在哪里？",
+  "zh-Hant": "我的音色儲存在哪裡？",
+  "ja": "自分で作ったパッチはどこに保存されますか？",
+  "fr": "Où sont enregistrés mes patchs ?"
+ },
+ "a5": {
+  "ko": "<code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>에 저장되며, 모든 DAW와 인스턴스가 같은 사용자 패치를 공유합니다. 백업할 때는 이 파일을 복사해 두세요.",
+  "en": "In <code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>. Every DAW and instance shares the same user patches — copy this file to back them up.",
+  "en-GB": "In <code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>. Every DAW and instance shares the same user patches — copy this file to back them up.",
+  "zh": "保存在 <code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>，所有 DAW 和实例共享同一套用户音色。备份时复制此文件即可。",
+  "zh-Hant": "儲存在 <code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>，所有 DAW 和例項共享同一套使用者音色。備份時複製此檔案即可。",
+  "ja": "<code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code> に保存され、すべての DAW とインスタンスで同じユーザーパッチを共有します。バックアップするときはこのファイルをコピーしてください。",
+  "fr": "Dans <code>~/Library/Application Support/Onyx Audio/Onyx Rig/UserPatches.xml</code>. Toutes les STAN et instances partagent les mêmes patchs : copiez ce fichier pour les sauvegarder."
+ },
+ "q6": {
+  "ko": "업데이트 후 플러그인이 다시 막혀요.",
+  "en": "The plug-in is blocked again after an update.",
+  "en-GB": "The plug-in is blocked again after an update.",
+  "zh": "更新后插件又被拦截了。",
+  "zh-Hant": "更新後外掛又被攔截了。",
+  "ja": "アップデート後にプラグインがまたブロックされます。",
+  "fr": "Le plug-in est de nouveau bloqué après une mise à jour."
+ },
+ "a6": {
+  "ko": "새로 내려받은 파일에는 다시 격리 속성이 붙습니다. 새 번들을 복사한 뒤 설치 3단계의 <code>xattr</code> 명령을 한 번 더 실행하세요.",
+  "en": "Freshly downloaded files get the quarantine flag again. After copying the new bundles, run the <code>xattr</code> commands from step 3 once more.",
+  "en-GB": "Freshly downloaded files get the quarantine flag again. After copying the new bundles, run the <code>xattr</code> commands from step 3 once more.",
+  "zh": "新下载的文件会再次带上隔离属性。复制新插件包后，请再次执行安装第 3 步的 <code>xattr</code> 命令。",
+  "zh-Hant": "新下載的檔案會再次帶上隔離屬性。複製新外掛包後，請再次執行安裝第 3 步的 <code>xattr</code> 命令。",
+  "ja": "新しくダウンロードしたファイルには再び隔離属性が付きます。新しいバンドルをコピーしたら、インストール手順3の <code>xattr</code> コマンドをもう一度実行してください。",
+  "fr": "Les fichiers fraîchement téléchargés reçoivent de nouveau l'attribut de quarantaine. Après avoir copié les nouveaux bundles, relancez les commandes <code>xattr</code> de l'étape 3."
+ },
+ "q7": {
+  "ko": "버그는 어디로 알리나요?",
+  "en": "Where do I report bugs?",
+  "en-GB": "Where do I report bugs?",
+  "zh": "在哪里反馈问题？",
+  "zh-Hant": "在哪裡反饋問題？",
+  "ja": "バグはどこに報告すればいいですか？",
+  "fr": "Où signaler un bug ?"
+ },
+ "a7": {
+  "ko": "<a data-repo=\"issues\" href=\"#\">GitHub Issues</a>에 macOS 버전, DAW와 플러그인 형식, 재현 방법을 남겨 주세요. 메일은 <a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>.",
+  "en": "Open a <a data-repo=\"issues\" href=\"#\">GitHub Issue</a> with your macOS version, DAW and plug-in format, and steps to reproduce. Email: <a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>.",
+  "en-GB": "Open a <a data-repo=\"issues\" href=\"#\">GitHub Issue</a> with your macOS version, DAW and plug-in format, and steps to reproduce. Email: <a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>.",
+  "zh": "请在 <a data-repo=\"issues\" href=\"#\">GitHub Issues</a> 中写明 macOS 版本、DAW 与插件格式以及复现步骤。邮箱：<a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>。",
+  "zh-Hant": "請在 <a data-repo=\"issues\" href=\"#\">GitHub Issues</a> 中寫明 macOS 版本、DAW 與外掛格式以及復現步驟。郵箱：<a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>。",
+  "ja": "<a data-repo=\"issues\" href=\"#\">GitHub Issues</a> に macOS のバージョン、DAW とプラグイン形式、再現手順を書いてください。メールは <a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>。",
+  "fr": "Ouvrez une <a data-repo=\"issues\" href=\"#\">issue GitHub</a> en indiquant votre version de macOS, votre STAN et le format du plug-in, ainsi que les étapes pour reproduire. E-mail : <a href=\"mailto:jayusop@gmail.com\">jayusop@gmail.com</a>."
+ },
+ "foot_juce": {
+  "ko": "Built with <a href=\"https://juce.com\">JUCE</a> (AGPLv3)",
+  "en": "Built with <a href=\"https://juce.com\">JUCE</a> (AGPLv3)",
+  "en-GB": "Built with <a href=\"https://juce.com\">JUCE</a> (AGPLv3)",
+  "zh": "基于 <a href=\"https://juce.com\">JUCE</a>（AGPLv3）构建",
+  "zh-Hant": "基於 <a href=\"https://juce.com\">JUCE</a>（AGPLv3）構建",
+  "ja": "<a href=\"https://juce.com\">JUCE</a>（AGPLv3）で開発",
+  "fr": "Développé avec <a href=\"https://juce.com\">JUCE</a> (AGPLv3)"
+ }
+};
+  const LIC_FILE = {"ko": "LICENSE.ko.md", "en": "LICENSE", "en-GB": "LICENSE", "zh": "LICENSE", "ja": "LICENSE", "fr": "LICENSE", "zh-Hant": "LICENSE"};
+  const SUPPORTED = ["ko", "en", "en-GB", "zh", "zh-Hant", "ja", "fr"];
+  const HTML_LANG = { en: "en-US", "en-GB": "en-GB", ko: "ko", zh: "zh-Hans", "zh-Hant": "zh-Hant", ja: "ja", fr: "fr" };
+
+  function pickLanguage() {
+    // 1) ?lang=xx in the URL  2) the visitor's own earlier choice
+    // 3) Korean if Korean is anywhere in the browser/OS language list
+    // 4) otherwise the first supported language in that list  5) Korean (default)
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q && SUPPORTED.includes(q)) return q;
+    try {
+      const saved = localStorage.getItem("or-lang");
+      if (saved && SUPPORTED.includes(saved)) return saved;
+    } catch (e) {}
+    // British English for en-GB (and other Commonwealth English: en-IE, en-AU, en-NZ, en-IN …); US English for en-US and plain "en"
+    const UK_REGIONS = ["gb", "uk", "ie", "au", "nz", "in", "za", "sg", "hk"];
+    const toCode = tag => {
+      const parts = String(tag).toLowerCase().split("-");
+      const [base, region] = parts;
+      if (base === "en") return UK_REGIONS.includes(region) ? "en-GB" : "en";
+      // Traditional Chinese for zh-Hant and Taiwan / Hong Kong / Macau; Simplified otherwise
+      if (base === "zh") return (parts.includes("hant") || (!parts.includes("hans") && ["tw", "hk", "mo"].includes(region))) ? "zh-Hant" : "zh";
+      return base;
+    };
+    const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ko"]).map(toCode);
+    if (prefs.includes("ko")) return "ko";
+    for (const code of prefs) {
+      if (SUPPORTED.includes(code)) return code;
+    }
+    return "ko";
+  }
+
+  // CJK web fonts so Chinese/Japanese also render cleanly on Windows/Linux (Macs use system fonts)
+  const FONT_URL = {
+    ja: "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap",
+    zh: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap",
+    "zh-Hant": "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+  };
+  function ensureFont(lang) {
+    if (!FONT_URL[lang] || document.getElementById("font-" + lang)) return;
+    const l = document.createElement("link");
+    l.id = "font-" + lang; l.rel = "stylesheet"; l.href = FONT_URL[lang];
+    document.head.appendChild(l);
+  }
+
+  function applyRepoLinks() {
+    const base = "https://github.com/" + REPO;
+    document.querySelectorAll("[data-repo]").forEach(a => {
+      const p = a.getAttribute("data-repo");
+      a.href = p ? base + "/" + p : base;
+    });
+  }
+
+  function setLanguage(lang) {
+    const tr = k => (I18N[k] && (I18N[k][lang] || I18N[k].ko)) || "";
+    ensureFont(lang);
+    document.documentElement.lang = HTML_LANG[lang];
+    document.title = tr("meta_title");
+    document.querySelector('meta[name="description"]').setAttribute("content", tr("meta_desc"));
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = tr(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = tr(el.dataset.i18nAlt); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", tr(el.dataset.i18nAria)); });
+    const sel = document.getElementById("lang");
+    sel.value = lang;
+    sel.setAttribute("aria-label", tr("lang_label"));
+    applyRepoLinks();   // translated text may contain new links
+    const licHref = "https://github.com/" + REPO + "/blob/main/" + (LIC_FILE[lang] || "LICENSE");
+    document.querySelectorAll("#lic-link, .lic-foot").forEach(a => a.href = licHref);
+    window.__lang = lang;
+  }
+
+  document.getElementById("lang").addEventListener("change", e => {
+    const lang = e.target.value;
+    try { localStorage.setItem("or-lang", lang); } catch (err) {}
+    const url = new URL(location.href);
+    url.searchParams.delete("lang");
+    history.replaceState(null, "", url);
+    setLanguage(lang);
+  });
+
+  document.querySelectorAll(".copy").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const text = btn.parentElement.querySelector("code").innerText.trim();
+      const tr = k => I18N[k][window.__lang] || I18N[k].ko;
+      navigator.clipboard?.writeText(text).then(() => {
+        btn.textContent = tr("copied");
+        setTimeout(() => btn.textContent = tr("copy"), 1500);
+      }).catch(() => {});
+    });
+  });
+
+  setLanguage(pickLanguage());
+</script>
+</body>
+</html>
